@@ -1,0 +1,193 @@
+{
+  "run_id": "run-20261225-151536",
+  "status": "passed",
+  "path": "/output/run-20261225-151536/deck_v1/deck_v1.pptx",
+  "slide_count": 22,
+  "remaining_problems": [],
+  "stopped_early": null,
+  "skill_read": true,
+  "model": "gpt-5.4-mini",
+  "limits": {
+    "model_calls": 40,
+    "validations": 6,
+    "builds": 3,
+    "reminders": 2,
+    "seconds": 900
+  },
+  "model_calls": 37,
+  "evaluator_calls": 0,
+  "reminders": 0,
+  "input_tokens": 1685587,
+  "output_tokens": 47851,
+  "cached_input_tokens": 1613824,
+  "seconds": 279.6,
+  "validations": [
+    {
+      "status": "failed",
+      "failed_checks": [
+        {
+          "check": "coverage",
+          "ok": false,
+          "slide_id": null,
+          "detail": "level building_blocks never mentions ToolMessage on its slides"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l1-mechanism",
+          "detail": "Markdown or direction characters: `ChatOpenAI` מחזיר `AIMessage` עם conten"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l1-mechanism",
+          "detail": "Markdown or direction characters: `@tool` הופך פונקציה לכלי עם תיאור וסכימ"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l1-mechanism",
+          "detail": "Markdown or direction characters: `llm.bind_tools([...])` רק מציג למודל אי"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l2-mechanism",
+          "detail": "Markdown or direction characters: `StateGraph` מחזיק State ומשלב צמתים וקש"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l2-mechanism",
+          "detail": "Markdown or direction characters: `add_conditional_edges` מנתב לפי מצב בין"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l2-mechanism",
+          "detail": "Markdown or direction characters: reducer כמו `add_messages` מצרף ערכים במ"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l2-mechanism",
+          "detail": "Markdown or direction characters: זיכרון בין ריצות דורש `checkpointer` ו-`"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l3-mechanism",
+          "detail": "Markdown or direction characters: `create_agent` מחזיר גרף LangGraph מוכן "
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l3-mechanism",
+          "detail": "Markdown or direction characters: `checkpointer` יחד עם `thread_id` מוסיפי"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l3-mechanism",
+          "detail": "Markdown or direction characters: `response_format` יכול להחזיר תוצאה מובנ"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l4-mechanism",
+          "detail": "Markdown or direction characters: `create_deep_agent` מוסיף תכנון, משימות,"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l4-mechanism",
+          "detail": "Markdown or direction characters: `write_todos` מנהל רשימת משימות, ו-`task"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l4-mechanism",
+          "detail": "Markdown or direction characters: Skills נטענים מעץ קבצים, ו-`SKILL.md` מג"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "l4-mechanism",
+          "detail": "Markdown or direction characters: `FilesystemBackend` מגביל כלי קבצים לשור"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "skill",
+          "detail": "Markdown or direction characters: ה-`Skill` הוא תיקייה עם `SKILL.md`, לא ק"
+        },
+        {
+          "check": "final_text",
+          "ok": false,
+          "slide_id": "skill",
+          "detail": "Markdown or direction characters: בתחילת הריצה קוראים רק `name` ו-`descrip"
+        },
+        {
+          "check": "limits",
+          "ok": false,
+          "slide_id": "l2-example",
+          "detail": "code has a line over 80 characters"
+        },
+        {
+          "check": "limits",
+          "ok": false,
+          "slide_id": "l3-example",
+          "detail": "code has a line over 80 characters"
+        },
+        {
+          "check": "limits",
+          "ok": false,
+          "slide_id": "l4-example",
+          "detail": "code has a line over 80 characters"
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "failed_checks": [
+        {
+          "check": "limits",
+          "ok": false,
+          "slide_id": "l2-example",
+          "detail": "code has a line over 80 characters"
+        },
+        {
+          "check": "code",
+          "ok": false,
+          "slide_id": "l2-example",
+          "detail": "add_conditional_edges must choose by State between two different targets, listed in its path map"
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "failed_checks": [
+        {
+          "check": "measured_output",
+          "ok": false,
+          "slide_id": "l2-example",
+          "detail": "example printed 'AG201', not expected_output"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "failed_checks": []
+    }
+  ],
+  "rounds": [
+    {
+      "version": "deck_v1",
+      "status": "passed",
+      "path": "/output/run-20261225-151536/deck_v1/deck_v1.pptx",
+      "slide_count": 22,
+      "failed_checks": [],
+      "slides_changed_since_previous": []
+    }
+  ]
+}

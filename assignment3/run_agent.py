@@ -25,7 +25,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 import deck_tools
 
 MAX_MODEL_CALLS = 40
-MAX_VALIDATIONS = 6
+MAX_VALIDATIONS = 6  # for validate_outline, and the same again for replace_slides
 MAX_REMINDERS = 2  # times the code sends an unfinished agent back to work
 MAX_SECONDS = 15 * 60
 SKILL_PATH = "/skills/four-levels-he-deck/SKILL.md"
@@ -77,7 +77,7 @@ class Trace:
 
 def _summary(message):
     text = str(message.content)
-    if message.name in ("validate_outline", "build_deck"):
+    if message.name in ("validate_outline", "replace_slides", "build_deck"):
         try:
             result = json.loads(text)
         except ValueError:
@@ -128,7 +128,7 @@ def run(model, model_name, run_id=None):
 
     agent = create_deep_agent(
         model=model,
-        tools=[deck_tools.validate_outline, deck_tools.make_build_deck(run_id)],
+        tools=[deck_tools.validate_outline, deck_tools.replace_slides, deck_tools.make_build_deck(run_id)],
         system_prompt=SYSTEM_PROMPT,
         skills=["/skills/"],
         backend=FilesystemBackend(root_dir=workspace, virtual_mode=True),
@@ -142,11 +142,12 @@ def run(model, model_name, run_id=None):
         middleware=[
             ModelCallLimitMiddleware(thread_limit=MAX_MODEL_CALLS),
             ToolCallLimitMiddleware(tool_name="validate_outline", thread_limit=MAX_VALIDATIONS),
+            ToolCallLimitMiddleware(tool_name="replace_slides", thread_limit=MAX_VALIDATIONS),
         ],
         checkpointer=InMemorySaver(),
     )
     trace, counter, stopped = Trace(folder / "trace.jsonl"), ModelCallCounter(), None
-    tokens = {"input_tokens": 0, "output_tokens": 0}
+    tokens = {"input_tokens": 0, "output_tokens": 0, "cached_input_tokens": 0}
     trace.add("start", task=TASK, model=model_name)
     config = {"callbacks": [counter], "recursion_limit": 500, "configurable": {"thread_id": run_id}}
     request, reminders = TASK, 0
@@ -159,6 +160,8 @@ def run(model, model_name, run_id=None):
                     for message in messages if isinstance(messages, list) else []:
                         trace.message(message)
                         usage = getattr(message, "usage_metadata", None) or {}
+                        cached = (usage.get("input_token_details") or {}).get("cache_read") or 0
+                        usage = {**usage, "cached_input_tokens": cached}
                         tokens = {k: tokens[k] + usage.get(k, 0) for k in tokens}
                 if time.monotonic() - trace.started > MAX_SECONDS:
                     stopped = f"time limit reached ({MAX_SECONDS} seconds)"
@@ -187,7 +190,7 @@ def run(model, model_name, run_id=None):
         "model_calls": counter.calls, "evaluator_calls": 0, "reminders": reminders, **tokens,
         "seconds": round(time.monotonic() - trace.started, 1),
         "validations": [{k: e.get(k) for k in ("status", "failed_checks")} for e in trace.events
-                        if e["event"] == "tool_result" and e["tool"] == "validate_outline" and "status" in e],
+                        if e["event"] == "tool_result" and e["tool"] in ("validate_outline", "replace_slides") and "status" in e],
         "rounds": rounds,
     }
     if report["status"] == "passed":

@@ -37,7 +37,10 @@
 כללים לכל דוגמאות הקוד:
 - `get_course` מוגדר עם `@tool` רק ב־`example` של רמה 1. ברמות 2-4 מוסיפים את מזהה השקופית הזו ל־`depends_on` ומשתמשים בכלי בלי להגדיר אותו שוב. מתוך קוד מפעילים אותו ב־`get_course.invoke({"course_id": ...})`.
 - שם המודל הוא תמיד `openai:gpt-5.4-mini`.
-- פקודה אחת בשורה, ללא `;`.
+- פקודה אחת בשורה, ללא `;`. במחרוזות Python השתמשו בגרש בודד, כדי שלא יידרש `\"` ב־JSON.
+- תכננו את הקוד ל־14 שורות ו־80 תווים מראש: ללא שורות ריקות, ללא הערות, ורק ה־imports הדרושים.
+- ברמה 2 הניתוב אמיתי: פונקציית ניתוב עם שם בוחרת לפי ה־State בין שני יעדים שונים, והארגומנט השלישי של `add_conditional_edges` הוא מיפוי מפורש של שניהם. State של שני שדות וצומת אחד או שניים מספיקים. את ה־reducer מסבירים ב־`mechanism`, ואין חובה להשתמש בו בקוד.
+- `thread_id` מופיע רק בדוגמה שיש בה `checkpointer`.
 - ברמה 4, `skills=["/skills/"]` עובד רק עם `backend=FilesystemBackend(root_dir="workspace", virtual_mode=True)` מתוך `deepagents.backends`.
 - פלט `illustrative` הוא דוגמה לתשובה שהמודל היה כותב, עם נתונים נכונים מהקטלוג, ולא תיאור של מה שקרה.
 
@@ -65,6 +68,6 @@
 ```
 
 ## מה הכלים מחזירים
-`validate_outline` מחזיר `{"status", "checks"}`, באותו מבנה של `checks`. `build_deck` מחזיר:
+`validate_outline` ו־`replace_slides` מחזירים `{"status", "checks"}`, באותו מבנה של `checks`. `build_deck` מחזיר:
 `{"status", "path", "slide_count", "checks", "rounds_left"}`. כל פריט ב־`checks` הוא `{"check", "ok", "slide_id", "detail"}`.
 `output_name` הוא שם קובץ בלבד, ללא תיקייה. הכלי שומר ליד כל גרסה עותק של ה־outline שממנו נבנתה, ולכן ממשיכים לערוך את הטיוטה עצמה.

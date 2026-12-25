@@ -84,6 +84,19 @@ CASES = {
     "skills without backend": (
         lambda o: code(o, "l4-example").update(code='create_deep_agent(tools=[get_course], skills=["/skills/"])'),
         ("code", "l4-example")),
+    "state as a country": (
+        lambda o: by_id(o, "goals").update(notes=by_id(o, "goals")["notes"] + " שהמדינה מצטברת"), ("final_text", "goals")),
+    "loop saved too early": (
+        lambda o: by_id(o, "l2-result")["content"].update(saved="נחסכת לולאת הכלים"), ("final_text", "l2-result")),
+    "routing with one target": (
+        lambda o: code(o, "l2-example").update(code=code(o, "l2-example")["code"].replace('"explain", "open"', 'END, "open"')),
+        ("code", "l2-example")),
+    "routing that ignores state": (
+        lambda o: code(o, "l2-example").update(
+            code=code(o, "l2-example")["code"].replace(' if course["prerequisites"] else "open"', "")),
+        ("code", "l2-example")),
+    "thread without memory": (
+        lambda o: code(o, "l4-example").update(code=code(o, "l4-example")["code"] + "\nthread_id = 1"), ("code", "l4-example")),
     "crammed lines": (lambda o: code(o).update(code=code(o)["code"] + "; print()"), ("code", "l1-example")),
     "dodges measuring": (lambda o: code(o).update(output_kind="illustrative"), ("code", "l1-example")),
     "wrong output": (lambda o: code(o).update(expected_output="5"), ("measured_output", "l1-example")),
@@ -137,6 +150,29 @@ def test_tool_reports_pass_fail_and_unreadable_files(tmp_path, monkeypatch):
     (tmp_path / "outline.json").write_text(json.dumps(outline), encoding="utf-8")
     assert status() == "failed"
     assert status("/../outline.json") == "error"
+
+
+def test_replace_slides_changes_only_the_named_slides_of_a_draft(tmp_path, monkeypatch):
+    for name in ("brief.json", "sources.json", "data/catalog.json"):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text((WORKSPACE / name).read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(deck_tools, "WORKSPACE", tmp_path)
+    (tmp_path / "drafts").mkdir()
+    draft, good = tmp_path / "drafts/a.json", sample_outline()
+    broken = copy.deepcopy(good)
+    by_id(broken, "goals")["title"] = "TODO"
+    draft.write_text(json.dumps(broken), encoding="utf-8")
+
+    def replace(slides, path="/drafts/a.json"):
+        return deck_tools.replace_slides.invoke({"spec_path": path, "slides": slides})["status"]
+
+    before = draft.read_bytes()
+    assert replace([{**by_id(good, "goals"), "id": "nope"}]) == "error"
+    assert replace([{}]) == "error"
+    assert replace([], "/brief.json") == replace([], "/drafts/../brief.json") == "error"
+    assert draft.read_bytes() == before
+    assert replace([by_id(good, "goals")]) == "passed"
+    assert json.loads(draft.read_text(encoding="utf-8")) == good
 
 
 def test_paths_cannot_leave_the_workspace(tmp_path, monkeypatch):

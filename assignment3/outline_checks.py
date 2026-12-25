@@ -250,6 +250,11 @@ def _final_text(slides):
         for text in prose:
             if re.search("`|\\*\\*|[\u200e\u200f\u202a-\u202e\u2066-\u2069]", text):
                 problems.append((slide["id"], f"Markdown or direction characters: {text[:40]}"))
+            if re.search("מדינ(ה|ת|ות)", text):
+                problems.append((slide["id"], "State means מצב here, not a country"))
+        # The model-tool loop is wired by the developer until create_agent provides it.
+        if slide["kind"] == "result" and slide["level"] in LOCAL_LEVELS and "לולא" in slide["content"]["saved"]:
+            problems.append((slide["id"], "saved: the tool loop is not saved at this level, only from create_agent up"))
     return problems
 
 
@@ -324,6 +329,19 @@ def _with_dependencies(slide, by_id):
     return chain
 
 
+def _routes(code):
+    """Whether add_conditional_edges maps to two different targets and something in the code chooses."""
+    tree = list(ast.walk(ast.parse(code)))
+    for node in tree:
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "add_conditional_edges":
+            targets = node.args[2] if len(node.args) > 2 else next(
+                (k.value for k in node.keywords if k.arg == "path_map"), None)
+            values = targets.values if isinstance(targets, ast.Dict) else getattr(targets, "elts", [])
+            if len({ast.dump(v) for v in values}) > 1:
+                return any(isinstance(n, (ast.If, ast.IfExp)) for n in tree)
+    return False
+
+
 def _code_rules(slide):
     """Mistakes that are valid Python but would teach something wrong or unreadable."""
     code, problems = slide["content"]["code"], []
@@ -337,6 +355,10 @@ def _code_rules(slide):
         problems.append(f"model {others[0]} should be openai:{EXAMPLE_MODEL}")
     if "skills=" in code and "FilesystemBackend(" not in code:
         problems.append("skills= finds no files without backend=FilesystemBackend(...)")
+    if "thread_id" in code and "checkpointer" not in code:
+        problems.append("thread_id does nothing without a checkpointer")
+    if slide["level"] == "orchestration" and slide["role"] == "example" and not _routes(code):
+        problems.append("add_conditional_edges must choose by State between two different targets, listed in its path map")
     squeeze = lambda text: "".join(text.split())
     if squeeze(slide["content"]["input"]) not in squeeze(code):
         problems.append("input does not appear in the code")

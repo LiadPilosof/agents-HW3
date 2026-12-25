@@ -14,7 +14,7 @@ description: Create a technical Hebrew presentation explaining the four LangChai
 2. קראו את `/skills/four-levels-he-deck/references/outline_schema.md` לפני שכותבים שקופית כלשהי. שם מוגדר מה נכנס ל־`content` בכל `kind`.
 3. תכננו את כל השקופיות לפי הטבלה שלמטה, ואז כתבו את כל ה־outline ל־`/drafts/outline_1.json` בקריאת `write_file` אחת.
 4. הפעילו `validate_outline(spec_path="/drafts/outline_1.json")`. תקנו כל בדיקה עם `ok: false` ובדקו שוב, עד 6 בדיקות. בדיקה זו אינה נספרת כסבב תיקון.
-   - ליקוי בשקופיות בודדות: `edit_file` על אותה טיוטה.
+   - ליקוי בשקופיות בודדות: `replace_slides(spec_path, slides)` בקריאה אחת, עם כל השקופיות המתוקנות במלואן. הכלי מחליף לפי `id` ומחזיר מיד בדיקה חדשה, ולכן אין צורך להפעיל אחריו `validate_outline`. עד 6 קריאות. אין צורך לקרוא שוב את הטיוטה.
    - ליקוי ברוב השקופיות: כתבו outline שלם לקובץ הבא, `/drafts/outline_2.json`. `write_file` אינו דורס קובץ קיים.
 5. הפעילו `build_deck` עם הטיוטה האחרונה ועם `output_name="deck_v1.pptx"`. הכלי בונה את כל המצגת בקריאה אחת.
 6. קראו את הדוח שחזר ופעלו לפי "תיקון כשל".
@@ -47,14 +47,14 @@ description: Create a technical Hebrew presentation explaining the four LangChai
 - **`mechanism`**: מה הרכיב עושה, אילו פונקציות API משתתפות ומה הן מחזירות.
 - מונחים שחייבים להיות מוסברים בשקופיות הרמה: רמה 1 `ChatOpenAI`, `AIMessage`, `ToolMessage`, `@tool`; רמה 2 `StateGraph`, `add_conditional_edges`, `reducer`; רמה 3 `create_agent`, `checkpointer`, `Middleware`; רמה 4 `write_todos`, `task`, `Skill`, `FilesystemBackend`.
 - **`example`**: קוד קצר עם קלט ופלט, על התרחיש המשותף.
-- **`result`**: `expected_result` מסביר את הפלט המסוים של שקופית ה־`example`. `saved` הוא מה שהמפתח כבר לא כותב לעומת הרמה הקודמת; ברמה 1 זו סכימת הארגומנטים ומבנה ההודעות. `developer_owns` הוא מה שעדיין עליו לכתוב או לבדוק.
+- **`result`**: `expected_result` מסביר את הפלט המסוים של שקופית ה־`example`. `saved` הוא מה שהמפתח כבר לא כותב, לפי שורת "נחסך" של הרמה ב־`level_notes.md`. לולאת הכלים נחסכת רק מרמה 3. אותו תוכן מופיע גם בעמודת החיסכון ב־`comparison`. `developer_owns` הוא מה שעדיין עליו לכתוב או לבדוק.
 
 ## תוכן
 - תרחיש אחד לכל המצגת: עוזר קורס שקורא את `/data/catalog.json`. בכל הרמות אותם מזהי קורסים, אותם שדות ואותו כלי `get_course`, שמוגדר פעם אחת ב־`example` של רמה 1. ברמה 4 התרחיש מתרחב ליצירת מדריך לימוד.
 - כל שקופית `mechanism` מרמה 2 והלאה נפתחת במה שהשתנה לעומת הרמה הקודמת.
-- כתבו עברית טבעית ומלאה, כמו מרצה שמסביר בכיתה. זיכרון קיים רק כשהמפתח מוסיף checkpointer ו־`thread_id`.
+- כתבו עברית טבעית ומלאה, כמו מרצה שמסביר בכיתה. State הוא "מצב". זיכרון קיים רק כשהמפתח מוסיף checkpointer ו־`thread_id`.
 - ככל שעולים ברמה הנוחות גדלה והשליטה הישירה קטנה. הציגו זאת כפשרה, גם בסיכום, וציינו מתי רמה נמוכה יותר מתאימה.
-- בשקופיות `skill`, `process` ו־`checks` תארו את התהליך שבקובץ הזה: קריאת ה־Skill, outline, בדיקה, בנייה, בדיקת הקובץ ועד שני סבבי תיקון. מספרים ותוצאות של ריצה מופיעים רק אם הם כתובים ב־brief.
+- בשקופיות `skill`, `process` ו־`checks` תארו את התהליך שבקובץ הזה: קריאת ה־Skill, outline, בדיקה, בנייה, בדיקת הקובץ ועד שני סבבי תיקון, ואז עצירה תמיד. מספרים ותוצאות של ריצה מופיעים רק אם הם כתובים ב־brief.
 
 ## מקורות והערות מרצה
 - כל טענה טכנית נשענת על `level_notes.md`, וה־`source_ids` של השקופית הם המזהים שמופיעים שם ליד הטענה. מותרים רק מזהים שקיימים ב־`/sources.json` ומאושרים ב־brief.
@@ -86,7 +86,7 @@ description: Create a technical Hebrew presentation explaining the four LangChai
 
 ## תיקון כשל
 - **`status` הוא `passed`**: עצרו ודווחו על הנתיב ועל מספר השקופיות שהכלי החזיר.
-- **`status` הוא `failed`**: תקנו ב־`edit_file` את השקופיות שמופיעות ב־`checks` עם `ok: false`, ובנו שוב בשם הגרסה הבא: `deck_v2.pptx`, ואז `deck_v3.pptx`. `path` ריק פירושו שה־outline נפסל ולא נבנה קובץ.
+- **`status` הוא `failed`**: תקנו ב־`replace_slides` את השקופיות שמופיעות ב־`checks` עם `ok: false`, ובנו שוב בשם הגרסה הבא: `deck_v2.pptx`, ואז `deck_v3.pptx`. `path` ריק פירושו שה־outline נפסל ולא נבנה קובץ.
 - **`status` הוא `error`** (נתיב או JSON לא תקינים): תקנו את הארגומנט או את הקובץ לפי `detail`. גם ניסיון זה נספר כסבב.
 - **`rounds_left` הוא 0**: עצרו. דווחו שהמצגת לא עברה ופרטו את הליקויים שנותרו. לכל היותר שני סבבי תיקון אחרי הבנייה הראשונה.
 

@@ -54,6 +54,29 @@ def validate_outline(spec_path: str) -> dict:
     return {"status": "passed" if all(c["ok"] for c in checks) else "failed", "checks": checks}
 
 
+@tool
+def replace_slides(spec_path: str, slides: list[dict]) -> dict:
+    """Replace whole slides in a draft outline, matched by id, and check the outline again.
+
+    Pass every corrected slide in one call, each as a complete slide object. Returns the same result as
+    validate_outline. Nothing is written if a slide id is not in the draft exactly once.
+    """
+    try:
+        path = resolve_in_workspace(spec_path)
+        if not path.is_relative_to(resolve_in_workspace("/drafts")):
+            raise ValueError("only files in /drafts/ can be changed")
+        outline = _read_json(spec_path)
+        ids = [s.get("id") for s in outline["slides"]]
+        for slide in slides:
+            if ids.count(slide.get("id")) != 1:
+                raise ValueError(f"slide id must appear exactly once in the draft: {slide.get('id')}")
+            outline["slides"][ids.index(slide["id"])] = slide
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return {"status": "error", "checks": _failed_read(error)}
+    path.write_text(json.dumps(outline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return validate_outline.invoke({"spec_path": spec_path})
+
+
 def build_version(spec_path: str, output_name: str, run_id: str) -> dict:
     """Validate a spec, build one deck from it, save once, then reopen and check the file.
 

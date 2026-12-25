@@ -67,7 +67,7 @@ def go(script, **kwargs):
 def test_full_run_with_one_repair_is_reported_and_traced(workspace):
     broken = sample_outline()
     broken["slides"][1]["title"] = "TODO"
-    fix = ("edit_file", {"file_path": DRAFT, "old_string": '"TODO"', "new_string": '"מטרות"'})
+    fix = ("replace_slides", {"spec_path": DRAFT, "slides": [{**broken["slides"][1], "title": "מטרות"}]})
     report = go([READ_SKILL, write(broken), VALIDATE, build(1), fix, build(2)])
     assert (report["status"], report["slide_count"], report["skill_read"]) == ("passed", 22, True)
     assert [r["status"] for r in report["rounds"]] == ["failed", "passed"]
@@ -76,7 +76,7 @@ def test_full_run_with_one_repair_is_reported_and_traced(workspace):
     folder = workspace / "output/run-test"
     events = [json.loads(line) for line in (folder / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [e["tool"] for e in events if e["event"] == "tool_call"] == [
-        "read_file", "write_file", "validate_outline", "build_deck", "edit_file", "build_deck"]
+        "read_file", "write_file", "validate_outline", "build_deck", "replace_slides", "build_deck"]
     assert json.loads((folder / "run_report.json").read_text(encoding="utf-8")) == report
     assert json.loads((workspace / "outline.json").read_text(encoding="utf-8"))["slides"][1]["title"] == "מטרות"
     assert (folder / "drafts/outline_1.json").exists() and not (workspace / "drafts").exists()

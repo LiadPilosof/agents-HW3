@@ -15,23 +15,21 @@ print(get_course.invoke({"course_id": "AG201"})["credits"])''',
     "orchestration": '''\
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
-
-class State(TypedDict):
-    course_id: str
-    credits: int
-
-def load(state):
-    return {"credits": get_course.invoke({"course_id": state["course_id"]})["credits"]}
-
-builder = StateGraph(State).add_node("load", load)
-builder.add_edge(START, "load").add_edge("load", END)
-print(builder.compile().invoke({"course_id": "AG201"}))'''.replace(
-        'return {"credits": get_course.invoke({"course_id": state["course_id"]})["credits"]}',
-        'course = get_course.invoke({"course_id": state["course_id"]})\n    return {"credits": course["credits"]}'),
+State = TypedDict("State", {"course_id": str, "answer": str})
+def route(state):
+    course = get_course.invoke({"course_id": state["course_id"]})
+    return "blocked" if course["prerequisites"] else "open"
+def explain(state):
+    return {"answer": "blocked"}
+builder = StateGraph(State)
+builder.add_node("explain", explain)
+builder.add_conditional_edges(START, route, {"blocked": "explain", "open": END})
+builder.add_edge("explain", END)
+print(builder.compile().invoke({"course_id": "AG201"})["answer"])''',
     "agent": 'from langchain.agents import create_agent\n\nagent = create_agent("openai:gpt-5.4-mini", tools=[get_course])',
     "harness": 'from deepagents import create_deep_agent\n\nagent = create_deep_agent("openai:gpt-5.4-mini", tools=[get_course])',
 }
-OUTPUT = {"building_blocks": "4", "orchestration": "{'course_id': 'AG201', 'credits': 4}"}
+OUTPUT = {"building_blocks": "4", "orchestration": "blocked"}
 
 AGENT_CALL = '\n\nagent.invoke({"messages": [("user", "AG201")]})'
 CODE["agent"] += AGENT_CALL
