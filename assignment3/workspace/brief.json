@@ -1,0 +1,17 @@
+{
+  "title": "ארבע רמות ההפשטה של LangChain",
+  "audience": "סטודנטים בקורס סוכנים שיודעים Python ועוד לא בנו סוכן בעצמם",
+  "goals": [
+    "להסביר מה כל רמה מוסיפה ומה נשאר באחריות המפתח",
+    "לקרוא דוגמת קוד קצרה בכל רמה ולחזות את התוצאה שלה",
+    "לבחור רמה מתאימה למשימה נתונה ולנמק את הבחירה"
+  ],
+  "scenario": "עוזר קורס שקורא קטלוג מקומי (/data/catalog.json) בעזרת הכלי get_course. ברמה הרביעית הוא גם יוצר מדריך לימוד.",
+  "language": "he",
+  "slide_count": 22,
+  "allowed_sources": [
+    "lab1", "lab2", "lab3", "lab4", "slide-kit", "fleet-slide-skill",
+    "docs-tools", "docs-agents", "docs-graph-api", "docs-deepagents",
+    "docs-skills", "docs-backends", "docs-python-pptx"
+  ]
+}

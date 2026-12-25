@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+~$*
+workspace/output/smoke/
+workspace/output/demo-*/
+workspace/output/local-*/

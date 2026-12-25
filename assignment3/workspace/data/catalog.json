@@ -1,0 +1,5 @@
+[
+  {"id": "AG101", "title": "מבוא לסוכנים", "credits": 3, "prerequisites": [], "topics": ["messages", "tools"]},
+  {"id": "AG201", "title": "תזמור עם LangGraph", "credits": 4, "prerequisites": ["AG101"], "topics": ["state", "routing"]},
+  {"id": "AG301", "title": "סוכנים מתקדמים", "credits": 4, "prerequisites": ["AG201"], "topics": ["planning", "skills"]}
+]
