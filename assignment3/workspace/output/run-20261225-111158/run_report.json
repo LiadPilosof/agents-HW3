@@ -1,0 +1,29 @@
+{
+  "run_id": "run-20261225-111158",
+  "status": "failed",
+  "path": null,
+  "slide_count": 0,
+  "remaining_problems": [
+    {
+      "check": "build",
+      "ok": false,
+      "slide_id": null,
+      "detail": "the agent did not build a deck"
+    }
+  ],
+  "stopped_early": null,
+  "skill_read": true,
+  "model": "gpt-5.4-mini",
+  "limits": {
+    "model_calls": 40,
+    "validations": 3,
+    "builds": 3,
+    "seconds": 900
+  },
+  "model_calls": 14,
+  "evaluator_calls": 0,
+  "input_tokens": 254269,
+  "output_tokens": 11741,
+  "seconds": 71.5,
+  "rounds": []
+}

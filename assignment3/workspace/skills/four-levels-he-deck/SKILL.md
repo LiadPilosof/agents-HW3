@@ -11,11 +11,20 @@ description: Create a technical Hebrew presentation explaining the four LangChai
 
 ## תהליך
 1. קראו את `/brief.json`, `/sources.json`, `/references/level_notes.md` ו־`/data/catalog.json`.
-2. קראו את `/skills/four-levels-he-deck/references/outline_schema.md`. זהו חוזה השדות של ה־outline.
-3. תכננו את כל השקופיות לפי הטבלה שלמטה, ואז כתבו את `/outline.json` בקריאת `write_file` אחת.
-4. הפעילו `validate_outline(spec_path="/outline.json")`. תקנו ב־`edit_file` כל בדיקה עם `ok: false` ובדקו שוב, עד 3 בדיקות. בדיקה זו אינה נספרת כסבב תיקון.
-5. הפעילו `build_deck(spec_path="/outline.json", output_name="deck_v1.pptx")`. הכלי בונה את כל המצגת בקריאה אחת.
+2. קראו את `/skills/four-levels-he-deck/references/outline_schema.md` לפני שכותבים שקופית כלשהי. שם מוגדר מה נכנס ל־`content` בכל `kind`.
+3. תכננו את כל השקופיות לפי הטבלה שלמטה, ואז כתבו את כל ה־outline ל־`/drafts/outline_1.json` בקריאת `write_file` אחת.
+4. הפעילו `validate_outline(spec_path="/drafts/outline_1.json")`. תקנו כל בדיקה עם `ok: false` ובדקו שוב, עד 6 בדיקות. בדיקה זו אינה נספרת כסבב תיקון.
+   - ליקוי בשקופיות בודדות: `edit_file` על אותה טיוטה.
+   - ליקוי ברוב השקופיות: כתבו outline שלם לקובץ הבא, `/drafts/outline_2.json`. `write_file` אינו דורס קובץ קיים.
+5. הפעילו `build_deck` עם הטיוטה האחרונה ועם `output_name="deck_v1.pptx"`. הכלי בונה את כל המצגת בקריאה אחת.
 6. קראו את הדוח שחזר ופעלו לפי "תיקון כשל".
+
+## מבנה כל שקופית
+אלה כל השדות, וכולם חובה. התוכן עצמו נמצא רק בתוך `content`:
+```json
+{"id": "l1-mechanism", "title": "...", "level": "building_blocks", "role": "mechanism", "kind": "explain",
+ "content": {"bullets": ["...", "...", "..."]}, "notes": "...", "source_ids": ["lab1"]}
+```
 
 ## מבנה המצגת
 ברירת המחדל היא 22 שקופיות. אם ב־brief מספר אחר, הוסיפו או הסירו רק שקופיות שאינן חובה.
@@ -36,14 +45,16 @@ description: Create a technical Hebrew presentation explaining the four LangChai
 
 שלוש השקופיות של כל רמה:
 - **`mechanism`**: מה הרכיב עושה, אילו פונקציות API משתתפות ומה הן מחזירות.
+- מונחים שחייבים להיות מוסברים בשקופיות הרמה: רמה 1 `ChatOpenAI`, `AIMessage`, `ToolMessage`, `@tool`; רמה 2 `StateGraph`, `add_conditional_edges`, `reducer`; רמה 3 `create_agent`, `checkpointer`, `Middleware`; רמה 4 `write_todos`, `task`, `Skill`, `FilesystemBackend`.
 - **`example`**: קוד קצר עם קלט ופלט, על התרחיש המשותף.
-- **`result`**: תוצאה צפויה, מגבלה, מקרה שימוש, מה נחסך ומה נשאר באחריות המפתח.
+- **`result`**: `expected_result` מסביר את הפלט המסוים של שקופית ה־`example`. `saved` הוא מה שהמפתח כבר לא כותב לעומת הרמה הקודמת; ברמה 1 זו סכימת הארגומנטים ומבנה ההודעות. `developer_owns` הוא מה שעדיין עליו לכתוב או לבדוק.
 
 ## תוכן
-- תרחיש אחד לכל המצגת: עוזר קורס שקורא את `/data/catalog.json`. בכל הרמות אותם מזהי קורסים, אותם שדות ואותו כלי `get_course`. ברמה 4 התרחיש מתרחב ליצירת מדריך לימוד.
+- תרחיש אחד לכל המצגת: עוזר קורס שקורא את `/data/catalog.json`. בכל הרמות אותם מזהי קורסים, אותם שדות ואותו כלי `get_course`, שמוגדר פעם אחת ב־`example` של רמה 1. ברמה 4 התרחיש מתרחב ליצירת מדריך לימוד.
 - כל שקופית `mechanism` מרמה 2 והלאה נפתחת במה שהשתנה לעומת הרמה הקודמת.
-- הציגו רמה גבוהה כפשרה בין שליטה לנוחות, וציינו מתי רמה נמוכה יותר מתאימה.
-- בשקופיות `skill`, `process` ו־`checks` תארו את התהליך שבקובץ הזה. מספרים ותוצאות של ריצה מופיעים רק אם הם כתובים ב־brief.
+- כתבו עברית טבעית ומלאה, כמו מרצה שמסביר בכיתה. זיכרון קיים רק כשהמפתח מוסיף checkpointer ו־`thread_id`.
+- ככל שעולים ברמה הנוחות גדלה והשליטה הישירה קטנה. הציגו זאת כפשרה, גם בסיכום, וציינו מתי רמה נמוכה יותר מתאימה.
+- בשקופיות `skill`, `process` ו־`checks` תארו את התהליך שבקובץ הזה: קריאת ה־Skill, outline, בדיקה, בנייה, בדיקת הקובץ ועד שני סבבי תיקון. מספרים ותוצאות של ריצה מופיעים רק אם הם כתובים ב־brief.
 
 ## מקורות והערות מרצה
 - כל טענה טכנית נשענת על `level_notes.md`, וה־`source_ids` של השקופית הם המזהים שמופיעים שם ליד הטענה. מותרים רק מזהים שקיימים ב־`/sources.json` ומאושרים ב־brief.

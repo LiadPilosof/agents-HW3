@@ -1,0 +1,532 @@
+{
+  "title": "ארבע רמות ההפשטה של LangChain",
+  "language": "he",
+  "slides": [
+    {
+      "id": "title-slide",
+      "title": "ארבע רמות ההפשטה של LangChain",
+      "level": "general",
+      "role": "title",
+      "kind": "title",
+      "content": {
+        "subtitle": "אותו תרחיש, ארבע שכבות: כלי, גרף, סוכן ומסגרת"
+      },
+      "notes": "אנחנו פותחים בתמונה אחת שמחברת בין כל הרמות. אותו תרחיש חוזר בכל השקופיות, כך שהתלמידים רואים מה נוסף בכל שכבה ומה עדיין נשאר באחריות המפתח.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "goals",
+      "title": "מה נלמד במצגת",
+      "level": "general",
+      "role": "goals",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "להבין מה כל רמה מוסיפה לשיחה ולתזמור.",
+          "לקרוא קוד קצר ולחזות את הפלט שלו.",
+          "לבחור רמה מתאימה למשימה ולנמק את הבחירה."
+        ]
+      },
+      "notes": "המטרה היא לא רק לזהות שמות של APIs, אלא להבין את חלוקת האחריות. כל רמה פותרת חלק אחר בבעיה, ולכן חשוב לדעת מתי לעצור נמוך ומתי לעלות גבוה יותר.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "אותו תרחיש בכל ארבע הרמות",
+      "level": "general",
+      "role": "architecture",
+      "kind": "diagram",
+      "content": {
+        "boxes": [
+          {
+            "label": "קטלוג מקומי",
+            "detail": "data/catalog.json, שלושה קורסים"
+          },
+          {
+            "label": "get_course",
+            "detail": "כלי שמחזיר קורס אחד"
+          },
+          {
+            "label": "StateGraph",
+            "detail": "מסלולים ומעבר בין צמתים"
+          },
+          {
+            "label": "create_agent",
+            "detail": "לולאת מודל וכלים"
+          },
+          {
+            "label": "create_deep_agent",
+            "detail": "תכנון, קבצים והאצלה"
+          }
+        ]
+      },
+      "notes": "התרשים הזה מציב את אותו סיפור לאורך כל המצגת. אנחנו לא מחליפים תרחיש, רק מוסיפים שכבות של אוטומציה, תזמור ואחריות. כך קל לראות מה כל API מוסיף בפועל.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "l1-mechanism",
+      "title": "רמה 1: אבני הבניין",
+      "level": "building_blocks",
+      "role": "mechanism",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "ChatOpenAI מחזיר AIMessage עם content או tool_calls.",
+          "הדקורטור @tool יוצר סכימת ארגומנטים מהטיפוסים.",
+          "bind_tools מציג כלים למודל, לא מפעיל אותם.",
+          "המפתח עדיין מנהל לולאה, עצירה, שגיאות וזיכרון."
+        ]
+      },
+      "notes": "זו השכבה הנמוכה ביותר, ולכן היא נותנת את השליטה המלאה ביותר. היא גם חושפת את כל המורכבות: הקריאה למודל, הפעלת הכלים, וניהול מה שקורה אחרי כל תשובה.",
+      "source_ids": [
+        "lab1",
+        "docs-tools"
+      ]
+    },
+    {
+      "id": "l1-example",
+      "title": "רמה 1: כלי קורא קורס",
+      "level": "building_blocks",
+      "role": "example",
+      "kind": "code",
+      "content": {
+        "code": "from langchain_core.tools import tool\n\n@tool\ndef get_course(course_id: str) -> dict:\n    \"\"\"Return one course from the local catalog.\"\"\"\n    return next(c for c in CATALOG if c[\"id\"] == course_id)\n\ncourse = get_course.invoke({\"course_id\": \"AG201\"})\nprint(course[\"title\"], course[\"credits\"])",
+        "input": "{\"course_id\": \"AG201\"}",
+        "expected_output": "תזמור עם LangGraph 4",
+        "output_kind": "measured",
+        "depends_on": [],
+        "origin": "new"
+      },
+      "notes": "בדוגמה הזאת אין גרף ואין סוכן. אנחנו מפעילים את הכלי ישירות ומקבלים פלט קבוע, ולכן קל לבדוק שהגישה לקטלוג עובדת לפני שמוסיפים שכבות נוספות.",
+      "source_ids": [
+        "lab1",
+        "docs-tools"
+      ]
+    },
+    {
+      "id": "l1-result",
+      "title": "רמה 1: מה חסכנו ומה נשאר",
+      "level": "building_blocks",
+      "role": "result",
+      "kind": "result",
+      "content": {
+        "expected_result": "הכלי מחזיר את AG201 עם 4 נקודות זכות וקורס קדם אחד.",
+        "limitation": "אין עדיין לולאה, תנאי עצירה או זיכרון בין פניות.",
+        "use_case": "בדיקת נתוני קטלוג ישירה לפני חיבור למודל.",
+        "saved": "חוסך כתיבת אחזור ידני של קורסים מהקטלוג.",
+        "developer_owns": "עדיין כותבים את הקריאות, השגיאות והמדיניות של השיחה."
+      },
+      "notes": "הנקודה החשובה כאן היא פער האחריות. השימוש בכלי מקצר דרך, אבל המערכת עדיין לא יודעת מתי להשתמש בו ומתי לעצור. זה תפקיד המפתח בשכבה הזאת.",
+      "source_ids": [
+        "lab1"
+      ]
+    },
+    {
+      "id": "l2-mechanism",
+      "title": "רמה 2: תזמור עם StateGraph",
+      "level": "orchestration",
+      "role": "mechanism",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "StateGraph מוסיף מצב משותף וצמתים ברורים.",
+          "קשתות קובעות סדר הרצה וניהול מעבר.",
+          "compile מחזיר גרף רץ שאפשר להפעיל.",
+          "checkpointer עם thread_id שומר מצב בין ריצות."
+        ]
+      },
+      "notes": "כאן כבר יש מבנה פורמלי לשיחה, גם בלי מודל. במקום לכתוב זרימה ידנית, אנחנו מתארים צמתים וקשתות, והגרף מנהל את המעבר ביניהם בצורה צפויה.",
+      "source_ids": [
+        "lab2",
+        "docs-graph-api"
+      ]
+    },
+    {
+      "id": "l2-example",
+      "title": "רמה 2: גרף שמביא קורס",
+      "level": "orchestration",
+      "role": "example",
+      "kind": "code",
+      "content": {
+        "code": "from typing_extensions import TypedDict\nfrom langgraph.graph import StateGraph, START, END\nclass S(TypedDict):\n    course_id: str\n    course: dict\ndef fetch(state: S):\n    return {\"course\": get_course.invoke({\"course_id\": state[\"course_id\"]})}\ng = StateGraph(S)\ng.add_node(\"fetch\", fetch)\ng.add_edge(START, \"fetch\")\ng.add_edge(\"fetch\", END)\nout = g.compile().invoke({\"course_id\": \"AG201\"})\nprint(out[\"course\"][\"title\"], out[\"course\"][\"credits\"])",
+        "input": "{\"course_id\": \"AG201\"}",
+        "expected_output": "תזמור עם LangGraph 4",
+        "output_kind": "measured",
+        "depends_on": [
+          "l1-example"
+        ],
+        "origin": "adapted"
+      },
+      "notes": "הגרף מראה איך תזמור מסודר מחליף קוד בקרה מפוזר. הצומת היחיד קורא לכלי, והקשר בין הצמתים כתוב במפורש, כך שקל להרחיב את הזרימה אחר כך.",
+      "source_ids": [
+        "lab2"
+      ]
+    },
+    {
+      "id": "l2-result",
+      "title": "רמה 2: מה נשאר למפתח",
+      "level": "orchestration",
+      "role": "result",
+      "kind": "result",
+      "content": {
+        "expected_result": "הגרף מחזיר את פרטי AG201 אחרי מעבר יחיד בצומת.",
+        "limitation": "הזרימה עדיין פשוטה ואינה כוללת הסתעפות או שגיאות.",
+        "use_case": "מתאים כשצריך לארגן שלב אחזור אחד לפני המשך.",
+        "saved": "חוסך כתיבת לולאת בקרה וניהול מעבר ידני.",
+        "developer_owns": "עדיין צריך להחליט אילו צמתים ותנאים קיימים."
+      },
+      "notes": "החיסכון כאן הוא בעיקר ארגוני. התהליך נעשה קריא וניתן להרחבה, אבל האחריות על עיצוב הזרימה עדיין אצל המפתח. זו רמה טובה כשצריך סדר, לא אוטומציה חכמה.",
+      "source_ids": [
+        "lab2"
+      ]
+    },
+    {
+      "id": "l3-mechanism",
+      "title": "רמה 3: סוכן מוכן עם create_agent",
+      "level": "agent",
+      "role": "mechanism",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "create_agent בונה גרף מוכן עם לולאת כלים.",
+          "מגדירים מודל, כלים ו־system_prompt, והוא מנהל רצף.",
+          "checkpointer ו־thread_id מוסיפים זיכרון לשיחה.",
+          "middleware מאפשר להתערב לפני, אחרי או סביב קריאות."
+        ]
+      },
+      "notes": "ברמה הזאת כבר לא בונים את הלולאה מאפס. הפלטפורמה לוקחת על עצמה את הניתוב בין מודל לכלים, והמפתח מתרכז בכללים, בהרשאות ובאיכות התשובה.",
+      "source_ids": [
+        "lab3",
+        "docs-agents"
+      ]
+    },
+    {
+      "id": "l3-example",
+      "title": "רמה 3: סוכן שעונה על קורס",
+      "level": "agent",
+      "role": "example",
+      "kind": "code",
+      "content": {
+        "code": "from langchain.agents import create_agent\nagent = create_agent(\n    model=\"openai:gpt-5.4-mini\",\n    tools=[get_course],\n    system_prompt=\"ענה בקצרה על קורסים מהקטלוג.\"\n)\nresult = agent.invoke({\n    \"messages\": [{\"role\": \"user\", \"content\": \"מהו הקורס AG201?\"}]\n})\nprint(result[\"messages\"][-1].content)",
+        "input": "{\"messages\": [{\"role\": \"user\", \"content\": \"מהו הקורס AG201?\"}]}",
+        "expected_output": "הקורס AG201 הוא תזמור עם LangGraph.\nיש בו 4 נקודות זכות וקורס קדם אחד.",
+        "output_kind": "illustrative",
+        "depends_on": [
+          "l1-example"
+        ],
+        "origin": "new"
+      },
+      "notes": "כאן הסוכן כבר יכול לבחור לבד מתי לקרוא לכלי ולנסח תשובה טבעית. הקוד קצר יותר, אבל הוא נשען על מודל ועל הנחיה טובה, ולכן עדיין צריך בקרה אנושית.",
+      "source_ids": [
+        "lab3",
+        "docs-agents"
+      ]
+    },
+    {
+      "id": "l3-result",
+      "title": "רמה 3: מה הסוכן חוסך",
+      "level": "agent",
+      "role": "result",
+      "kind": "result",
+      "content": {
+        "expected_result": "הסוכן מסביר ש־AG201 הוא תזמור עם LangGraph, ארבע נקודות זכות.",
+        "limitation": "הסוכן עדיין תלוי במודל ובהנחיה טובה.",
+        "use_case": "מתאים לשיחה קצרה שבה המודל גם בוחר כלי.",
+        "saved": "חוסך כתיבת לולאת כלי, ניתוב והחזרת תשובה.",
+        "developer_owns": "עדיין צריך לכתוב כלים, הרשאות ובקרת איכות."
+      },
+      "notes": "הקפיצה לרמה הזאת היא בעיקר חווייתית: פחות קוד תזמור, יותר התמקדות במשימה. אבל המחיר הוא תלות גדולה יותר בהתנהגות המודל, ולכן לא כל בעיה צריכה את השכבה הזאת.",
+      "source_ids": [
+        "lab3"
+      ]
+    },
+    {
+      "id": "l4-mechanism",
+      "title": "רמה 4: מסגרת עבודה עמוקה",
+      "level": "harness",
+      "role": "mechanism",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "create_deep_agent מוסיף תכנון, קבצים והאצלה.",
+          "write_todos מפרק משימה לשלבים ברורים.",
+          "task שולח תתי־משימות לסוכני משנה.",
+          "Skills נטענים לפי צורך, לא בבת אחת."
+        ]
+      },
+      "notes": "זוהי שכבה למטלות מרובות שלבים, לא לשאלה בודדת. היא מוסיפה כלי עבודה סביב הסוכן עצמו: תכנון, כתיבה לקבצים, ושליחה של תתי־משימות כשיש צורך בהעמקה.",
+      "source_ids": [
+        "lab4",
+        "docs-deepagents",
+        "docs-skills"
+      ]
+    },
+    {
+      "id": "l4-example",
+      "title": "רמה 4: מדריך לימוד שנבנה לבד",
+      "level": "harness",
+      "role": "example",
+      "kind": "code",
+      "content": {
+        "code": "from deepagents import create_deep_agent\nfrom deepagents.backends import FilesystemBackend\nagent = create_deep_agent(\n    model=\"openai:gpt-5.4-mini\",\n    tools=[get_course],\n    backend=FilesystemBackend(\n        root_dir=\"workspace\", virtual_mode=True\n    ),\n    skills=[\"/skills/\"],\n    system_prompt=\"הכן מדריך לימוד לקורס AG201.\"\n)\nresult = agent.invoke({\"messages\": [{\"role\": \"user\", \"content\": \"כתוב מדריך\"}]})\nprint(result[\"messages\"][-1].content)",
+        "input": "{\"messages\": [{\"role\": \"user\", \"content\": \"כתוב מדריך קצר\"}]}",
+        "expected_output": "מדריך ל־AG201: להתחיל ב־StateGraph, לתרגל תזמור, ולסכם את הקורס.\nלהמשיך בתרגול, לשאול שאלות, ולסיים בסיכום קצר.",
+        "output_kind": "illustrative",
+        "depends_on": [
+          "l1-example"
+        ],
+        "origin": "new"
+      },
+      "notes": "כאן הסוכן כבר לא רק עונה, אלא גם מתכנן תהליך עבודה ויכול לייצר תוצר כתוב. זה חזק מאוד למשימות ארוכות, אבל מורכב יותר וצריך גבולות ברורים כדי שלא יתפזר.",
+      "source_ids": [
+        "lab4",
+        "docs-deepagents",
+        "docs-skills",
+        "docs-backends"
+      ]
+    },
+    {
+      "id": "l4-result",
+      "title": "רמה 4: למה זו מסגרת עבודה",
+      "level": "harness",
+      "role": "result",
+      "kind": "result",
+      "content": {
+        "expected_result": "המערכת מחזירה מדריך לימוד לקורס AG201 ומפרקת את העבודה.",
+        "limitation": "זה כבד יותר מסוכן רגיל כשצריך רק תשובה אחת.",
+        "use_case": "מתאים ליצירת קבצים, סיכומים ותוצרים מרובי שלבים.",
+        "saved": "חוסך כתיבת תכנון, משימות משנה וניהול קבצים.",
+        "developer_owns": "עדיין צריך לקבוע גבולות, סקילים ותיקוף תוצרים."
+      },
+      "notes": "זו לא עוד וריאציה של סוכן, אלא מעטפת עבודה שלמה. היא משתלמת רק כשהמשימה באמת מרובת שלבים, ולכן חשוב להכיר גם את הרמות הנמוכות יותר ולדעת מתי הן מספיקות.",
+      "source_ids": [
+        "lab4"
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "השוואה בין ארבע הרמות",
+      "level": "general",
+      "role": "comparison",
+      "kind": "table",
+      "content": {
+        "columns": [
+          "רמה",
+          "מוסיף",
+          "המפתח כותב",
+          "מתאים ל"
+        ],
+        "rows": [
+          [
+            "כלי",
+            "קריאה ישירה",
+            "לולאה ידנית",
+            "בדיקה מהירה"
+          ],
+          [
+            "גרף",
+            "מצב וניתוב",
+            "צמתים ותנאים",
+            "זרימה קבועה"
+          ],
+          [
+            "סוכן",
+            "לולאת מודל",
+            "כלים והנחיה",
+            "שיחה עם כלים"
+          ],
+          [
+            "מסגרת",
+            "תכנון וקבצים",
+            "גבולות וסקילים",
+            "משימה רב־שלבית"
+          ]
+        ]
+      },
+      "notes": "הטבלה מסכמת את המעבר מהפשוט למורכב. ככל שעולים, מוסיפים יותר נוחות ואוטומציה, אבל גם מוסרים יותר אחריות מהקוד הישיר למערכת הכללית ולמניעת טעויות.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "איך בוחרים רמה מתאימה",
+      "level": "general",
+      "role": "choice",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "בחרו כלי בלבד כשיש פעולה אחת ברורה.",
+          "בחרו גרף כשמסלול העבודה קבוע או מסתעף.",
+          "בחרו סוכן כשיש שיחה עם כלים.",
+          "בחרו מסגרת עבודה כשיש תוצרים ותתי־משימות.",
+          "רמה גבוהה קונה נוחות, לא קסם."
+        ]
+      },
+      "notes": "בחירה טובה מתחילה בשאלה כמה שליטה באמת צריך. אם המשימה קטנה, שכבה גבוהה תוסיף מורכבות מיותרת. אם המשימה ארוכה ומרובת שלבים, שכבה גבוהה תחסוך הרבה קוד ותכנון ידני.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "skill",
+      "title": "למה מצגת כזו נבנית בתהליך מסודר",
+      "level": "general",
+      "role": "skill",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "קודם קוראים את ה־Skill ואת הבריף.",
+          "אחר כך כותבים outline מלא בקובץ טיוטה.",
+          "מריצים validate_outline ומתקנים כל כשל.",
+          "בונים deck חדש, ואז מתקנים לפי הדוח.",
+          "לכל היותר שני סבבי תיקון אחרי הבנייה."
+        ]
+      },
+      "notes": "השקופית הזו מסבירה את שיטת העבודה של המצגת עצמה. היא לא מדברת על LangChain, אלא על איך מייצרים Deck אמין: תכנון, בדיקה, בנייה, ואז תיקונים ממוקדים לפי הדוח.",
+      "source_ids": [
+        "lab4",
+        "slide-kit",
+        "fleet-slide-skill"
+      ]
+    },
+    {
+      "id": "process",
+      "title": "תהליך העבודה של המצגת",
+      "level": "general",
+      "role": "process",
+      "kind": "diagram",
+      "content": {
+        "boxes": [
+          {
+            "label": "קרא Skill",
+            "detail": "מזהה חוקים, מקורות ומבנה"
+          },
+          {
+            "label": "כתוב outline",
+            "detail": "טיוטה מלאה בקובץ אחד"
+          },
+          {
+            "label": "אמת",
+            "detail": "בודק סכמה, כיסוי ואורך"
+          },
+          {
+            "label": "בנה deck",
+            "detail": "יוצר קובץ מצגת חדש"
+          },
+          {
+            "label": "תקן שוב",
+            "detail": "עד שני סבבים לכל היותר"
+          }
+        ]
+      },
+      "notes": "התרשים מראה את שרשרת העבודה מהקריאה הראשונה ועד הקובץ הסופי. אנחנו לא קופצים ישר לבנייה, אלא עוצרים לאימות ולתיקונים, כדי שהמצגת תהיה עקבית ויציבה לפני הרצה מלאה.",
+      "source_ids": [
+        "lab4",
+        "slide-kit",
+        "fleet-slide-skill"
+      ]
+    },
+    {
+      "id": "checks",
+      "title": "מה בודקים לפני ואחרי הבנייה",
+      "level": "general",
+      "role": "checks",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "מספר השקופיות תואם לבריף, וכל מזהה ייחודי.",
+          "לכל שקופית יש notes ו־source_ids תקינים.",
+          "דוגמאות הקוד עומדות במגבלות אורך ופלט.",
+          "אין טקסט זמני, ורק תוכן סופי נשאר."
+        ]
+      },
+      "notes": "בדיקה טובה לא מסתכלת רק על מספר השקופיות. היא בודקת גם מבנה, מקורות, אורך טקסטים, והתאמה בין התוכן לבין סוג השקופית. כך מצמצמים תיקונים מאוחרים אחרי הבנייה.",
+      "source_ids": [
+        "lab4",
+        "slide-kit"
+      ]
+    },
+    {
+      "id": "summary",
+      "title": "מה צריך לזכור בסוף",
+      "level": "general",
+      "role": "summary",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "ארבע הרמות מגדילות שליטה ונוחות יחד.",
+          "אפשר לעצור מוקדם כשבעיה פשוטה מספיקה.",
+          "ככל שעולים, כותבים פחות תזמור ויותר תוצר.",
+          "בתרחיש שלנו אותו קטלוג נשאר בכל רמה."
+        ]
+      },
+      "notes": "הסיכום מחזיר את הדיון לשאלה מעשית: מה באמת צריך לבנות. לא כל משימה דורשת את השכבה העליונה, אבל טוב להכיר את המסלול המלא כדי לבחור במדויק.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "מקורות",
+      "level": "general",
+      "role": "sources",
+      "kind": "sources",
+      "content": {
+        "ids": [
+          "lab1",
+          "lab2",
+          "lab3",
+          "lab4",
+          "slide-kit",
+          "fleet-slide-skill",
+          "docs-tools",
+          "docs-agents",
+          "docs-graph-api",
+          "docs-deepagents",
+          "docs-skills",
+          "docs-backends"
+        ]
+      },
+      "notes": "שקופית זו מרכזת את כל המזהים ששימשו במצגת. היא מאפשרת לעקוב אחר כל טענה טכנית וכל דוגמת קוד, כך שהמצגת נשענת על מקורות מוגדרים ולא על ניסוח כללי בלבד.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4",
+        "slide-kit",
+        "fleet-slide-skill",
+        "docs-tools",
+        "docs-agents",
+        "docs-graph-api",
+        "docs-deepagents",
+        "docs-skills",
+        "docs-backends"
+      ]
+    }
+  ]
+}

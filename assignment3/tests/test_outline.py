@@ -49,6 +49,9 @@ CASES = {
     "empty field": (lambda o: code(o).update(input=" "), ("schema", "l1-example")),
     "no sources": (lambda o: by_id(o, "goals").update(source_ids=[]), ("schema", "goals")),
     "wrong count": (lambda o: o["slides"].remove(by_id(o, "choice")), ("slide_count", None)),
+    "missing topic": (
+        lambda o: by_id(o, "l2-mechanism")["content"].update(bullets=["שורה"] * 3), ("coverage", None)),
+    "input not in code": (lambda o: code(o).update(input="AG999"), ("code", "l1-example")),
     "repeated id": (lambda o: by_id(o, "choice").update(id="goals"), ("unique_ids", "goals")),
     "missing level": (
         lambda o: o.update(slides=[s for s in o["slides"] if s["level"] != "agent"]), ("coverage", None)),
@@ -73,6 +76,15 @@ CASES = {
     "later dependency": (lambda o: code(o).update(depends_on=["l2-example"]), ("code", "l1-example")),
     "depends on itself": (lambda o: code(o).update(depends_on=["l1-example"]), ("code", "l1-example")),
     "wrong api": (lambda o: code(o, "l3-example").update(code="get_course"), ("code", "l3-example")),
+    "tool defined twice": (
+        lambda o: code(o, "l2-example").update(code=code(o)["code"] + "\nStateGraph"), ("code", "l2-example")),
+    "other model": (
+        lambda o: code(o, "l3-example").update(code='create_agent("gpt-4o-mini", tools=[get_course])'),
+        ("code", "l3-example")),
+    "skills without backend": (
+        lambda o: code(o, "l4-example").update(code='create_deep_agent(tools=[get_course], skills=["/skills/"])'),
+        ("code", "l4-example")),
+    "crammed lines": (lambda o: code(o).update(code=code(o)["code"] + "; print()"), ("code", "l1-example")),
     "dodges measuring": (lambda o: code(o).update(output_kind="illustrative"), ("code", "l1-example")),
     "wrong output": (lambda o: code(o).update(expected_output="5"), ("measured_output", "l1-example")),
     "crash": (lambda o: code(o).update(code=code(o)["code"] + "\n1 / 0"), ("measured_output", "l1-example")),

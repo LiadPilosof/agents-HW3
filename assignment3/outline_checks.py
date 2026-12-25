@@ -4,12 +4,14 @@ The field contract the agent reads is in the skill's references/outline_schema.m
 """
 
 import ast
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import tokenize
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
@@ -27,6 +29,14 @@ REQUIRED_ROLES = ["title", "goals", "architecture", "comparison", "process", "so
 EXAMPLE_API = {
     "building_blocks": "@tool", "orchestration": "StateGraph",
     "agent": "create_agent", "harness": "create_deep_agent",
+}
+
+EXAMPLE_MODEL = "gpt-5.4-mini"
+REQUIRED_TERMS = {
+    "building_blocks": ["ChatOpenAI", "AIMessage", "ToolMessage", "@tool"],
+    "orchestration": ["StateGraph", "add_conditional_edges", "reducer"],
+    "agent": ["create_agent", "checkpointer", "middleware"],
+    "harness": ["write_todos", "task", "Skill", "FilesystemBackend"],
 }
 
 MIN_SLIDES, MAX_SLIDES = 20, 24
@@ -176,6 +186,10 @@ def _coverage(slides):
     for level in LEVELS:
         found = [s["role"] for s in slides if s["level"] == level]
         problems += [(None, f"level {level} is missing its {r} slide") for r in LEVEL_ROLES if r not in found]
+        if found:
+            shown = " ".join(t for s in slides if s["level"] == level for t in _strings(s["content"])).lower()
+            problems += [(None, f"level {level} never mentions {t} on its slides")
+                         for t in REQUIRED_TERMS[level] if t.lower() not in shown]
     order = [(LEVELS.index(s["level"]), LEVEL_ROLES.index(s["role"]))
              for s in slides if s["level"] in LEVELS and s["role"] in LEVEL_ROLES]
     if order != sorted(order):
@@ -310,6 +324,27 @@ def _with_dependencies(slide, by_id):
     return chain
 
 
+def _code_rules(slide):
+    """Mistakes that are valid Python but would teach something wrong or unreadable."""
+    code, problems = slide["content"]["code"], []
+    first = slide["level"] == "building_blocks" and slide["role"] == "example"
+    if "def get_course" in code and not first:
+        problems.append("get_course is defined again: use depends_on with the level 1 example instead")
+    if first and "def get_course" not in code:
+        problems.append("the level 1 example must define get_course")
+    others = sorted(set(re.findall(r"\bgpt-[\w.-]+", code)) - {EXAMPLE_MODEL})
+    if others:
+        problems.append(f"model {others[0]} should be openai:{EXAMPLE_MODEL}")
+    if "skills=" in code and "FilesystemBackend(" not in code:
+        problems.append("skills= finds no files without backend=FilesystemBackend(...)")
+    squeeze = lambda text: "".join(text.split())
+    if squeeze(slide["content"]["input"]) not in squeeze(code):
+        problems.append("input does not appear in the code")
+    if any(token.string == ";" for token in tokenize.generate_tokens(io.StringIO(code).readline)):
+        problems.append("one statement per line, without ;")
+    return problems
+
+
 def _code(slides):
     problems, seen = [], {}
     for slide in slides:
@@ -318,6 +353,8 @@ def _code(slides):
             error = _syntax_error(content["code"])
             if error:
                 problems.append((slide["id"], error))
+            else:
+                problems += [(slide["id"], detail) for detail in _code_rules(slide)]
             missing = [d for d in content["depends_on"] if d not in seen]
             problems += [(slide["id"], f"depends_on {d} is not an earlier code slide") for d in missing]
             if not missing:

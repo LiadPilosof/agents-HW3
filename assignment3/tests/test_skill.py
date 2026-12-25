@@ -35,7 +35,7 @@ def test_skill_has_no_placeholders():
 def test_every_support_file_named_in_the_skill_exists():
     text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
     paths = set(re.findall(r"`(/[\w/.-]+\.(?:md|json))`", text))
-    made_later = {"/outline.json"}  # the agent writes it during the run
+    made_later = {"/drafts/outline_1.json", "/drafts/outline_2.json"}  # the agent writes them during the run
     assert "/skills/four-levels-he-deck/references/outline_schema.md" in paths
     for path in paths - made_later:
         assert (WORKSPACE / path.lstrip("/")).exists(), path

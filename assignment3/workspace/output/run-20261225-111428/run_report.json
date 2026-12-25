@@ -1,0 +1,33 @@
+{
+  "run_id": "run-20261225-111428",
+  "status": "passed",
+  "path": "/output/run-20261225-111428/deck_v1/deck_v1.pptx",
+  "slide_count": 22,
+  "remaining_problems": [],
+  "stopped_early": null,
+  "skill_read": true,
+  "model": "gpt-5.4-mini",
+  "limits": {
+    "model_calls": 40,
+    "validations": 6,
+    "builds": 3,
+    "reminders": 2,
+    "seconds": 900
+  },
+  "model_calls": 15,
+  "evaluator_calls": 0,
+  "reminders": 0,
+  "input_tokens": 395635,
+  "output_tokens": 26392,
+  "seconds": 164.1,
+  "rounds": [
+    {
+      "version": "deck_v1",
+      "status": "passed",
+      "path": "/output/run-20261225-111428/deck_v1/deck_v1.pptx",
+      "slide_count": 22,
+      "failed_checks": [],
+      "slides_changed_since_previous": []
+    }
+  ]
+}

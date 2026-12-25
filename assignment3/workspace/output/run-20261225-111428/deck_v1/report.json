@@ -1,0 +1,127 @@
+{
+  "status": "passed",
+  "path": "/output/run-20261225-111428/deck_v1/deck_v1.pptx",
+  "slide_count": 22,
+  "checks": [
+    {
+      "check": "schema",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "slide_count",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "unique_ids",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "coverage",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "notes",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "sources",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "final_text",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "limits",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "code",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "measured_output",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "file_opens",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "file_slide_count",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "file_titles",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "file_notes",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "file_content",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "file_links",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "layout_bounds",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "layout_direction",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "layout_fonts",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    },
+    {
+      "check": "layout_text_fit",
+      "ok": true,
+      "slide_id": null,
+      "detail": ""
+    }
+  ]
+}

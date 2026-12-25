@@ -33,6 +33,14 @@ print(builder.compile().invoke({"course_id": "AG201"}))'''.replace(
 }
 OUTPUT = {"building_blocks": "4", "orchestration": "{'course_id': 'AG201', 'credits': 4}"}
 
+AGENT_CALL = '\n\nagent.invoke({"messages": [("user", "AG201")]})'
+CODE["agent"] += AGENT_CALL
+CODE["harness"] += AGENT_CALL
+TERMS = {
+    "building_blocks": "ChatOpenAI AIMessage ToolMessage @tool", "orchestration": "add_conditional_edges reducer",
+    "agent": "checkpointer Middleware", "harness": "write_todos task Skill FilesystemBackend",
+}
+
 
 def slide(id, role, kind, content, level="general"):
     return {"id": id, "title": "כותרת לבדיקה", "level": level, "role": role, "kind": kind,
@@ -49,7 +57,7 @@ def sample_outline():
     ]
     for number, level in enumerate(CODE, 1):
         slides += [
-            slide(f"l{number}-mechanism", "mechanism", "explain", bullets, level),
+            slide(f"l{number}-mechanism", "mechanism", "explain", {"bullets": [TERMS[level], *bullets["bullets"][1:]]}, level),
             slide(f"l{number}-example", "example", "code", {
                 "code": CODE[level], "input": "AG201", "expected_output": OUTPUT.get(level, "תשובת המודל"),
                 "output_kind": "measured" if level in OUTPUT else "illustrative",

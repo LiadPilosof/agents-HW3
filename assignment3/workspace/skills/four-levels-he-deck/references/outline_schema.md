@@ -1,6 +1,6 @@
-# חוזה `/outline.json`
+# חוזה ה־outline
 
-אובייקט אחד: `{"title": "...", "language": "he", "slides": [...]}`. סדר הרשימה הוא סדר השקופיות.
+אובייקט אחד עם שלושה שדות בלבד: `{"title": "...", "language": "he", "slides": [...]}`. סדר הרשימה הוא סדר השקופיות.
 
 ## שדות בכל שקופית
 | שדה | ערך |
@@ -27,12 +27,19 @@
 
 ## שדות של שקופית `code`
 - `code`: Python תקין. במחרוזת JSON ירידת שורה היא `\n` וגרש כפול הוא `\"`.
-- `input`: הקלט שהדוגמה מפעילה, כפי שהוא מופיע בקוד.
+- `input`: הקלט שהדוגמה מפעילה, מועתק תו בתו מתוך הקוד.
 - `depends_on`: מזהי שקופיות קודמות שהקוד שלהן צריך לרוץ לפני הקוד הזה, או `[]`. ה־imports נמצאים בקוד עצמו או בתלות. המשתנה `CATALOG` (תוכן `/data/catalog.json`) זמין תמיד.
 - `output_kind`:
   - `measured`: הקוד רץ ללא מודל. הבדיקה מריצה אותו ומשווה את ההדפסה ל־`expected_output`, ולכן הקוד חייב להדפיס פלט קבוע. מותר לייבא רק `json`, `operator`, `typing`, `typing_extensions`, `pydantic`, `langchain_core` ו־`langgraph`.
   - `illustrative`: הקוד קורא למודל. `expected_output` הוא המחשה, והשקופית תסומן כך.
 - `origin`: `source` (קוד מהמקור), `adapted` (התאמה שלנו) או `new` (דוגמה חדשה).
+
+כללים לכל דוגמאות הקוד:
+- `get_course` מוגדר עם `@tool` רק ב־`example` של רמה 1. ברמות 2-4 מוסיפים את מזהה השקופית הזו ל־`depends_on` ומשתמשים בכלי בלי להגדיר אותו שוב. מתוך קוד מפעילים אותו ב־`get_course.invoke({"course_id": ...})`.
+- שם המודל הוא תמיד `openai:gpt-5.4-mini`.
+- פקודה אחת בשורה, ללא `;`.
+- ברמה 4, `skills=["/skills/"]` עובד רק עם `backend=FilesystemBackend(root_dir="workspace", virtual_mode=True)` מתוך `deepagents.backends`.
+- פלט `illustrative` הוא דוגמה לתשובה שהמודל היה כותב, עם נתונים נכונים מהקטלוג, ולא תיאור של מה שקרה.
 
 ברמות 1 ו־2 הדוגמה חייבת להיות מקומית, עם `measured`. ברמות 3 ו־4 הדוגמה קוראת למודל, ולכן `illustrative`.
 
@@ -60,4 +67,4 @@
 ## מה הכלים מחזירים
 `validate_outline` מחזיר `{"status", "checks"}`, באותו מבנה של `checks`. `build_deck` מחזיר:
 `{"status", "path", "slide_count", "checks", "rounds_left"}`. כל פריט ב־`checks` הוא `{"check", "ok", "slide_id", "detail"}`.
-`output_name` הוא שם קובץ בלבד, ללא תיקייה. הכלי שומר ליד כל גרסה עותק של ה־outline שממנו נבנתה, ולכן ממשיכים לערוך את `/outline.json` עצמו.
+`output_name` הוא שם קובץ בלבד, ללא תיקייה. הכלי שומר ליד כל גרסה עותק של ה־outline שממנו נבנתה, ולכן ממשיכים לערוך את הטיוטה עצמה.

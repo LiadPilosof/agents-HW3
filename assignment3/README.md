@@ -1,6 +1,8 @@
 # מטלה 3: מחולל מצגות עם Deep Agent ו־Skill
 
-**מצב נוכחי: שלב ד׳ (הכלי `build_deck`).** תהליך הסוכן עדיין לא מומש, ולכן עדיין אין `outline.json`.
+Deep Agent קורא Skill, כותב outline מתוך brief ובונה מצגת לימודית בעברית על ארבע רמות ההפשטה. בדיקות דטרמיניסטיות קובעות אם התוצר תקין.
+
+**נותר להשלים:** ייצוא PDF, סקירה חזותית ותג ההגשה.
 
 ## סביבה
 
@@ -21,7 +23,7 @@
 cd assignment3
 uv venv --python 3.12
 uv pip install -r requirements.lock
-cp .env.example .env   # ואז להוסיף OPENAI_API_KEY; לא נדרש לשלב א׳
+cp .env.example .env   # ואז להוסיף OPENAI_API_KEY; נדרש רק לתהליך הסוכן
 ```
 
 ## הרצה מקומית, ללא מודל וללא מפתח
@@ -29,8 +31,25 @@ cp .env.example .env   # ואז להוסיף OPENAI_API_KEY; לא נדרש לש�
 ```bash
 .venv/bin/python -m pytest -q
 .venv/bin/python smoke_example.py    # workspace/output/smoke/smoke.pptx
-.venv/bin/python rebuild.py /outline.json    # workspace/output/local-<time>/ (אחרי שקיים outline.json)
+.venv/bin/python rebuild.py /outline.json    # בונה ובודק מחדש מה־outline שהוגש
 ```
+
+## תהליך הסוכן המלא, בתשלום
+
+```bash
+.venv/bin/python run_agent.py    # workspace/output/run-<time>/
+```
+
+| גבול | ערך |
+|---|---|
+| קריאות מודל | 40 |
+| זמן | 15 דקות |
+| בדיקות outline לפני בנייה | 6 |
+| בניות | 3: בנייה ראשונה ועד שני סבבי תיקון |
+| החזרת סוכן שעצר לפני הסוף | 2 |
+| קריאות evaluator | 0 |
+
+כל ריצה שומרת `trace.jsonl` (לוג מצומצם, ללא מפתחות), `run_report.json` (סטטוס, בדיקות, סבבים ומה השתנה), את הטיוטות, ולכל גרסה את ה־PPTX, ה־outline והדוח. ריצה שעברה מעדכנת את `workspace/outline.json`. הסוכן רשאי לכתוב רק ל־`/drafts/`.
 
 ## קבצים
 
@@ -45,9 +64,17 @@ cp .env.example .env   # ואז להוסיף OPENAI_API_KEY; לא נדרש לש�
 - `outline_checks.py` - סכימת ה־outline והבדיקות הדטרמיניסטיות, כולל הרצת הדוגמאות המקומיות
 - `deck_tools.py` - הכלים של הסוכן: `validate_outline` ו־`build_deck`
 - `deck_checks.py` - בדיקות על קובץ ה־PPTX אחרי פתיחה מחדש: תוכן, הערות, גבולות, כיוון, גופנים והערכת גלישת טקסט
+- `run_agent.py` - הסוכן, הגבולות, הלוג והדוח
+- `changes.md` - מה השתנה בין הניסויים ולמה
 - `rebuild.py` - בנייה ובדיקה מ־outline קיים, ללא LLM
 - `tests/sample_outline.py` - נתוני בדיקה בלבד, לא המצגת המוגשת
 
 הבדיקה מריצה דוגמאות קוד `measured` בתהליך נפרד, ללא מפתחות, עם רשימת imports מותרת ומגבלת זמן. זו הגנה מפני טעויות ולא sandbox.
 
 בדיקת גלישת הטקסט מעריכה רוחב תווים ואינה מחליפה סקירה של המצגת המרונדרת.
+
+## מגבלות ידועות
+
+- המודל אינו דטרמיניסטי: כל ריצה מפיקה outline אחר, והזמן נע בין דקה לשמונה דקות.
+- הבדיקות מוודאות מבנה, קוד ופריסה. נכונות הניסוח בעברית דורשת קריאה אנושית.
+- דוגמאות `measured` הן קוד שהמודל כתב. רשימת ה־imports ניתנת לעקיפה, וקוד כזה יכול לקרוא קבצים במחשב. לכן יש להריץ רק outline ממקור מוכר.
