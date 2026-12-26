@@ -97,14 +97,14 @@
     },
     {
       "id": "l1-example",
-      "title": "כמה נקודות זכות מקנה הקורס AG201?",
+      "title": "דוגמה: כלי ששולף קורס מהקטלוג",
       "level": "building_blocks",
       "role": "example",
       "kind": "code",
       "content": {
-        "code": "from langchain_core.tools import tool\n@tool\ndef get_course(course_id: str) -> dict:\n    '''Return a course from the local catalog by ID.'''\n    return next(c for c in CATALOG if c['id'] == course_id)\ncourse = get_course.invoke({'course_id': 'AG201'})\nprint(course['credits'], course['prerequisites'])",
+        "code": "from langchain_core.tools import tool\n@tool\ndef get_course(course_id: str) -> dict:\n    '''Return a course from the local catalog by ID.'''\n    return next(c for c in CATALOG if c['id'] == course_id)\ncourse = get_course.invoke({'course_id': 'AG201'})\nprint('credits:', course['credits'])\nprint('prerequisites:', course['prerequisites'])",
         "input": "{'course_id': 'AG201'}",
-        "expected_output": "4 ['AG101']",
+        "expected_output": "credits: 4\nprerequisites: ['AG101']",
         "output_kind": "measured",
         "depends_on": [],
         "origin": "new"
@@ -117,7 +117,7 @@
     },
     {
       "id": "l1-result",
-      "title": "מה אומרת הרשימה אחרי המספר?",
+      "title": "מה קיבלנו מהכלי?",
       "level": "building_blocks",
       "role": "result",
       "kind": "result",
@@ -157,7 +157,7 @@
     },
     {
       "id": "l2-example",
-      "title": "מתי הגרף פונה לקטלוג?",
+      "title": "דוגמה: גרף שמחליט אם לחפש קורס",
       "level": "orchestration",
       "role": "example",
       "kind": "code",
@@ -180,7 +180,7 @@
     },
     {
       "id": "l2-result",
-      "title": "מדוע הודפס רק המספר 4?",
+      "title": "מה קיבלנו מהגרף?",
       "level": "orchestration",
       "role": "result",
       "kind": "result",
@@ -219,7 +219,7 @@
     },
     {
       "id": "l3-example",
-      "title": "איך הסוכן עונה לשאלה בעברית?",
+      "title": "דוגמה: סוכן שעונה על שאלה חופשית",
       "level": "agent",
       "role": "example",
       "kind": "code",
@@ -242,7 +242,7 @@
     },
     {
       "id": "l3-result",
-      "title": "איך בודקים תשובה בניסוח חופשי?",
+      "title": "מה קיבלנו מהסוכן?",
       "level": "agent",
       "role": "result",
       "kind": "result",
@@ -284,7 +284,7 @@
     },
     {
       "id": "l4-example",
-      "title": "מהשאלה על הקורס למדריך לימוד",
+      "title": "דוגמה: סוכן שכותב מדריך לימוד",
       "level": "harness",
       "role": "example",
       "kind": "code",
@@ -309,7 +309,7 @@
     },
     {
       "id": "l4-result",
-      "title": "האם התקציר מוכיח שהמדריך נשמר?",
+      "title": "מה קיבלנו ממסגרת העבודה?",
       "level": "harness",
       "role": "result",
       "kind": "result",

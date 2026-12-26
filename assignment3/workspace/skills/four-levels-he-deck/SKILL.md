@@ -46,7 +46,7 @@ description: Create a technical Hebrew presentation explaining the four LangChai
 שלוש השקופיות של כל רמה:
 - **`mechanism`**: מה הרכיב עושה, אילו פונקציות API משתתפות ומה הן מחזירות.
 - מונחים שחייבים להיות מוסברים בשקופיות הרמה: רמה 1 `ChatOpenAI`, `AIMessage`, `ToolMessage`, `@tool`; רמה 2 `StateGraph`, `add_conditional_edges`, `reducer`; רמה 3 `create_agent`, `checkpointer`, `Middleware`; רמה 4 `write_todos`, `task`, `Skill`, `FilesystemBackend`.
-- **`example`**: קוד קצר עם קלט ופלט, על התרחיש המשותף.
+- **`example`**: קוד קצר עם קלט ופלט, על התרחיש המשותף. הכותרת אומרת מה הקוד עושה, למשל "דוגמה: כלי ששולף קורס מהקטלוג", ולא שאלה של משתמש. כשמודפסים כמה ערכים, מדפיסים גם את השם של כל ערך.
 - **`result`**: `expected_result` מסביר את הפלט המסוים של שקופית ה־`example`. `saved` הוא מה שהמפתח כבר לא כותב, לפי שורת "נחסך" של הרמה ב־`level_notes.md`. לולאת הכלים נחסכת רק מרמה 3. זיכרון אינו נחסך באף רמה, כי המפתח מוסיף `checkpointer` ו־`thread_id` בעצמו, ולכן הוא לא מופיע ב־`saved` או בעמודת החיסכון. אותו תוכן מופיע גם בעמודת החיסכון ב־`comparison`. `developer_owns` הוא מה שעדיין עליו לכתוב או לבדוק.
 
 ## תוכן
