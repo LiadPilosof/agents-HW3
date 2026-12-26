@@ -4,9 +4,9 @@ Deep Agent קורא Skill, כותב outline מתוך brief ובונה מצגת �
 
 **המצגת המוגשת:** `workspace/output/final/deck/deck.pptx`, ולצידה `deck.pdf`. 22 שקופיות, עברה את כל הבדיקות האוטומטיות ונסקרה אחרי רינדור.
 
-ה־outline שלה נכתב בריצת הסוכן `run-20261226-122855`. אחרי הריצה תוקן ב־builder כיוון התצוגה של `@` ו־`/` בתוך עברית, והמצגת נבנתה שוב מאותו outline ללא מודל. הפירוט ב־`changes.md`.
+ה־outline שלה נכתב בריצת הסוכן `run-20261226-122855`. אחרי הריצה תוקנו תצוגה ב־builder ומשפט אחד ב־`workspace/outline.json` (שקופית 9), והמצגת נבנתה שוב ללא מודל. ה־outline המקורי של הסוכן שמור בתיקיית הריצה, והפירוט ב־`changes.md`.
 
-אין לתקן שקופיות ידנית: כל תיקון נעשה ב־Skill, בבדיקות או ב־builder, ואחריו בונים מחדש.
+אין לתקן שקופיות ידנית: כל תיקון נעשה ב־spec, ב־Skill, בבדיקות או ב־builder, ואחריו בונים מחדש.
 
 ## סביבה
 
@@ -36,7 +36,7 @@ cp .env.example .env   # ואז להוסיף OPENAI_API_KEY; נדרש רק לת�
 .venv/bin/python -m pytest -q
 .venv/bin/python smoke_example.py    # workspace/output/smoke/smoke.pptx
 .venv/bin/python rebuild.py /outline.json    # בונה ובודק מחדש מה־outline שהוגש
-# המצגת המוגשת נבנתה כך, ל־workspace/output/final/ (גרסה קיימת אינה נדרסת):
+# המצגת המוגשת נבנתה כך, ל־workspace/output/final/. גרסה קיימת אינה נדרסת, ולכן קודם מוחקים את התיקייה:
 .venv/bin/python rebuild.py /outline.json final
 ```
 
@@ -44,6 +44,7 @@ cp .env.example .env   # ואז להוסיף OPENAI_API_KEY; נדרש רק לת�
 
 ```bash
 .venv/bin/python run_agent.py    # workspace/output/run-<time>/
+MODEL_NAME=gpt-6.3-astra .venv/bin/python run_agent.py    # המודל של הריצה המוגשת
 ```
 
 | גבול | ערך |
@@ -84,3 +85,4 @@ cp .env.example .env   # ואז להוסיף OPENAI_API_KEY; נדרש רק לת�
 - המודל אינו דטרמיניסטי: כל ריצה מפיקה outline אחר, והזמן נע בין דקה לשמונה דקות.
 - הבדיקות מוודאות מבנה, קוד ופריסה. נכונות הניסוח בעברית דורשת קריאה אנושית.
 - דוגמאות `measured` הן קוד שהמודל כתב. רשימת ה־imports ניתנת לעקיפה, וקוד כזה יכול לקרוא קבצים במחשב. לכן יש להריץ רק outline ממקור מוכר.
+- בתוך שורת קוד, מחרוזת שמשלבת עברית ואנגלית (שקופיות 11 ו־14) מוצגת לפי סדר השורה משמאל לימין, כמו בעורך קוד. אותו משפט מופיע בכיוון הנכון בשורת הקלט שמתחת לקוד.

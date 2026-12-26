@@ -30,7 +30,7 @@ LEVEL_NAMES = {
     "agent": "סוכן", "harness": "מסגרת עבודה לסוכן",
 }
 RESULT_LABELS = {
-    "expected_result": "תוצאה צפויה", "limitation": "מגבלה", "use_case": "מתאים ל",
+    "expected_result": "תוצאה צפויה", "limitation": "מגבלה", "use_case": "מתי להשתמש",
     "saved": "מה נחסך", "developer_owns": "באחריות המפתח",
 }
 OUTPUT_LABELS = {"measured": "פלט שנמדד", "illustrative": "פלט להמחשה"}
@@ -124,10 +124,10 @@ def _explain(slide, content):
 
 
 def _code(slide, content):
-    _textbox(slide, "Code", LEFT, TOP, WIDTH, 3.75, content["code"].splitlines(), CODE_PT, code=True, fill=PANEL)
+    _textbox(slide, "Code", LEFT, TOP, WIDTH, 3.95, content["code"].splitlines(), CODE_PT, code=True, fill=PANEL)
     rows = [
-        ("Input", 5.25, 0.42, "קלט", content["input"]),
-        ("Output", 5.8, 0.72, OUTPUT_LABELS[content["output_kind"]], content["expected_output"]),
+        ("Input", 5.42, 0.42, "קלט", content["input"]),
+        ("Output", 5.91, 0.72, OUTPUT_LABELS[content["output_kind"]], content["expected_output"]),
     ]
     for name, top, height, label, text in rows:
         _textbox(slide, name, LEFT, top, 10.93, height, text.splitlines(), CODE_PT, code=not is_hebrew(text), fill=PANEL)
