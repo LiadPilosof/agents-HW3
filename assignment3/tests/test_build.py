@@ -92,7 +92,7 @@ def fullest_outline():
             content["columns"] = [words(oc.CELL_WORDS)] * oc.TABLE_COLUMNS
             content["rows"] = [[words(oc.CELL_WORDS)] * oc.TABLE_COLUMNS] * oc.TABLE_ROWS
         elif slide["kind"] == "diagram":
-            count = 4 if slide["id"] == "process" else oc.BOXES[1]
+            count = 4 if slide["id"] == "architecture" else oc.BOXES[1]
             content["boxes"] = [{"label": words(oc.LABEL_WORDS), "detail": words(oc.DETAIL_WORDS)}] * count
         elif slide["kind"] == "sources":
             content["ids"] = [s["id"] for s in SOURCES][:13]
@@ -116,6 +116,25 @@ def test_slides_filled_to_every_limit_still_fit(tmp_path):
     assert [c for c in report if not c["ok"]] == []
 
 
+def test_symbols_before_english_words_keep_their_side(tmp_path):
+    outline = sample_outline()
+    line = "העיטור @tool קורא את /data/catalog.json לפי ו/או LTR/RTL"
+    outline["slides"][1].update(title="העיטור @tool", content={"bullets": [line] * 3})
+    path = save(tmp_path / "x.pptx", outline)
+    assert failed(deck_checks.check_deck(path, outline, SOURCES)[1]) == set()
+    written = shape(Presentation(path), 1, "Body").text_frame.paragraphs[0].text
+    assert written == line.replace("@", "\u200e@").replace(" /data", " \u200e/data")
+
+
+def test_levels_are_stacked_without_arrows_and_the_process_keeps_them(tmp_path):
+    outline = sample_outline()
+    slides = dict(zip([s["id"] for s in outline["slides"]], Presentation(save(tmp_path / "x.pptx", outline)).slides))
+    names = lambda slide_id: [s.name for s in slides[slide_id].shapes]
+    assert "Arrow" not in names("architecture") and "Arrow" in names("process")
+    tops = [s.top for s in slides["architecture"].shapes if s.name == "Label"]
+    assert len(tops) == 4 and tops == sorted(tops)  # level 1 at the top
+
+
 # Each case damages a finished file; the check has to notice from the file alone.
 def shape(prs, slide, name):
     return next(s for s in prs.slides[slide].shapes if s.name == name)
@@ -129,6 +148,9 @@ DAMAGE = {
     "outside slide": (lambda p: setattr(shape(p, 1, "Body"), "left", Inches(5)), ("layout_bounds", "goals")),
     "hebrew ltr": (lambda p: shape(p, 1, "Body").text_frame.paragraphs[0]._p.pPr.set("rtl", "0"),
                    ("layout_direction", "goals")),
+    "symbol on the wrong side": (
+        lambda p: setattr(shape(p, 1, "Body").text_frame.paragraphs[0].runs[0], "text", "העיטור @tool"),
+        ("layout_direction", "goals")),
     "code rtl": (lambda p: shape(p, 4, "Code").text_frame.paragraphs[0]._p.pPr.set("rtl", "1"),
                  ("layout_direction", "l1-example")),
     "code font": (lambda p: setattr(shape(p, 4, "Code").text_frame.paragraphs[0].runs[0].font, "name", "Arial"),

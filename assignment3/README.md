@@ -2,14 +2,9 @@
 
 Deep Agent קורא Skill, כותב outline מתוך brief ובונה מצגת לימודית בעברית על ארבע רמות ההפשטה. בדיקות דטרמיניסטיות קובעות אם התוצר תקין.
 
-**המצגת הנוכחית:** `workspace/output/run-20261225-151536/deck_v1/deck_v1.pptx`, 22 שקופיות, עברה את כל הבדיקות האוטומטיות.
+**המצגת המוגשת:** `workspace/output/final/deck/deck.pptx`, ולצידה `deck.pdf`. 22 שקופיות, עברה את כל הבדיקות האוטומטיות ונסקרה אחרי רינדור.
 
-## מה נותר להשלים
-
-1. **תיקון תוכן ברמה 2 (שקופית 8):** הקוד משתמש ב־`StateGraph(dict)`, ולכן כל צומת דורס את כל ה־State, בניגוד לשקופית 7 שמסבירה עדכון חלקי. יש להוסיף ל־`references/outline_schema.md` שב־Skill דרישה ל־State עם `TypedDict`, להוסיף בדיקה תואמת ב־`outline_checks.py`, ולהריץ שוב את `run_agent.py` (בתשלום, נדרש `OPENAI_API_KEY`).
-2. **סקירה חזותית** של כל השקופיות ב־PowerPoint: עברית לצד אנגלית, סוגריים, הזחת קוד וטבלאות. טרם נעשתה.
-3. **ייצוא PDF** מהמצגת הסופית, והוספתו לתיקייה.
-4. **עדכון** הקובץ הזה ו־`changes.md`, commit, ולבסוף התג `assignment-3`. אין להזיז או למחוק את התג אחרי שנוצר.
+ה־outline שלה נכתב בריצת הסוכן `run-20261226-122855`. אחרי הריצה תוקן ב־builder כיוון התצוגה של `@` ו־`/` בתוך עברית, והמצגת נבנתה שוב מאותו outline ללא מודל. הפירוט ב־`changes.md`.
 
 אין לתקן שקופיות ידנית: כל תיקון נעשה ב־Skill, בבדיקות או ב־builder, ואחריו בונים מחדש.
 
@@ -20,11 +15,11 @@ Deep Agent קורא Skill, כותב outline מתוך brief ובונה מצגת �
 | Python | 3.12 (`.python-version`) |
 | deepagents / langchain / langgraph | 0.6.8 / 1.3.4 / 1.2.4 |
 | langchain-openai / python-pptx | 1.2.2 / 1.0.2 |
-| מודל | `gpt-5.4-mini`, ניתן לשינוי ב־`MODEL_NAME` |
+| מודל | הריצה המוגשת: `gpt-6.3-astra`. ברירת המחדל: `gpt-5.4-mini`, ניתן לשינוי ב־`MODEL_NAME` |
 
 הגרסאות זהות לסביבת מעבדות הקורס. `requirements.txt` מכיל תלויות ישירות ו־`requirements.lock` את כל העץ.
 
-**ייצוא PDF:** דורש Microsoft PowerPoint (File → Export → PDF) או LibreOffice. `pymupdf` מרנדר את ה־PDF לתמונות לצורך סקירה. הגופנים הם Arial לעברית ו־Courier New לקוד.
+**ייצוא PDF:** נעשה ב־Microsoft PowerPoint ל־Mac, בשמירה כ־PDF ללא עריכה. אפשר גם ידנית, File → Export → PDF. אחרי כל בנייה מחדש של המצגת מייצאים שוב. `pymupdf` מרנדר את ה־PDF לתמונות לצורך סקירה. הגופנים הם Arial לעברית ו־Courier New לקוד.
 
 ## התקנה
 
@@ -41,6 +36,8 @@ cp .env.example .env   # ואז להוסיף OPENAI_API_KEY; נדרש רק לת�
 .venv/bin/python -m pytest -q
 .venv/bin/python smoke_example.py    # workspace/output/smoke/smoke.pptx
 .venv/bin/python rebuild.py /outline.json    # בונה ובודק מחדש מה־outline שהוגש
+# המצגת המוגשת נבנתה כך, ל־workspace/output/final/ (גרסה קיימת אינה נדרסת):
+.venv/bin/python rebuild.py /outline.json final
 ```
 
 ## תהליך הסוכן המלא, בתשלום

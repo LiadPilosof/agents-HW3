@@ -1,0 +1,75 @@
+{
+  "run_id": "run-20261226-122130",
+  "status": "passed",
+  "path": "/output/run-20261226-122130/deck_v1/deck_v1.pptx",
+  "slide_count": 22,
+  "remaining_problems": [],
+  "stopped_early": null,
+  "skill_read": true,
+  "model": "gpt-5.4-mini",
+  "limits": {
+    "model_calls": 40,
+    "validations": 6,
+    "builds": 3,
+    "reminders": 2,
+    "seconds": 900
+  },
+  "model_calls": 10,
+  "evaluator_calls": 0,
+  "reminders": 0,
+  "input_tokens": 235130,
+  "output_tokens": 23752,
+  "cached_input_tokens": 194688,
+  "seconds": 128.9,
+  "validations": [
+    {
+      "status": "failed",
+      "failed_checks": [
+        {
+          "check": "limits",
+          "ok": false,
+          "slide_id": "l2-example",
+          "detail": "code has a line over 80 characters"
+        },
+        {
+          "check": "code",
+          "ok": false,
+          "slide_id": "l1-example",
+          "detail": "input does not appear in the code"
+        },
+        {
+          "check": "code",
+          "ok": false,
+          "slide_id": "l2-example",
+          "detail": "input does not appear in the code"
+        },
+        {
+          "check": "code",
+          "ok": false,
+          "slide_id": "l3-example",
+          "detail": "input does not appear in the code"
+        },
+        {
+          "check": "code",
+          "ok": false,
+          "slide_id": "l4-example",
+          "detail": "input does not appear in the code"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "failed_checks": []
+    }
+  ],
+  "rounds": [
+    {
+      "version": "deck_v1",
+      "status": "passed",
+      "path": "/output/run-20261226-122130/deck_v1/deck_v1.pptx",
+      "slide_count": 22,
+      "failed_checks": [],
+      "slides_changed_since_previous": []
+    }
+  ]
+}

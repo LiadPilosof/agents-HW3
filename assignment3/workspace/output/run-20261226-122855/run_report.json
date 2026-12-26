@@ -1,0 +1,51 @@
+{
+  "run_id": "run-20261226-122855",
+  "status": "passed",
+  "path": "/output/run-20261226-122855/deck_v1/deck_v1.pptx",
+  "slide_count": 22,
+  "remaining_problems": [],
+  "stopped_early": null,
+  "skill_read": true,
+  "model": "gpt-6.3-astra",
+  "limits": {
+    "model_calls": 40,
+    "validations": 6,
+    "builds": 3,
+    "reminders": 2,
+    "seconds": 900
+  },
+  "model_calls": 10,
+  "evaluator_calls": 0,
+  "reminders": 0,
+  "input_tokens": 170191,
+  "output_tokens": 6572,
+  "cached_input_tokens": 148233,
+  "seconds": 107.7,
+  "validations": [
+    {
+      "status": "failed",
+      "failed_checks": [
+        {
+          "check": "limits",
+          "ok": false,
+          "slide_id": "l2-example",
+          "detail": "code has a line over 80 characters"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "failed_checks": []
+    }
+  ],
+  "rounds": [
+    {
+      "version": "deck_v1",
+      "status": "passed",
+      "path": "/output/run-20261226-122855/deck_v1/deck_v1.pptx",
+      "slide_count": 22,
+      "failed_checks": [],
+      "slides_changed_since_previous": []
+    }
+  ]
+}

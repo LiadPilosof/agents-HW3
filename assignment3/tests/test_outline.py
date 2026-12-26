@@ -57,6 +57,16 @@ CASES = {
         lambda o: o.update(slides=[s for s in o["slides"] if s["level"] != "agent"]), ("coverage", None)),
     "levels out of order": (lambda o: o["slides"].insert(3, o["slides"].pop(14)), ("coverage", None)),
     "wrong kind for role": (lambda o: by_id(o, "process").update(role="goals"), ("coverage", "process")),
+    "other level name on the cover": (
+        lambda o: by_id(o, "title")["content"].update(subtitle="אבני בניין, גרף, סוכן ומסגרת עבודה לסוכן"),
+        ("coverage", "title")),
+    "level left out of the cover": (
+        lambda o: by_id(o, "title")["content"].update(subtitle="אבני בניין, תזמור ומסגרת עבודה לסוכן"),
+        ("coverage", "title")),
+    "other level name in the diagram": (
+        lambda o: by_id(o, "architecture")["content"]["boxes"][3].update(label="מסגרת עומק"), ("coverage", "architecture")),
+    "other level name in a title": (
+        lambda o: by_id(o, "l4-mechanism").update(title="רמה 4: מסגרת עומק"), ("coverage", "l4-mechanism")),
     "short comparison": (lambda o: by_id(o, "comparison")["content"]["rows"].pop(), ("coverage", "comparison")),
     "short notes": (lambda o: by_id(o, "goals").update(notes="קצר מדי"), ("notes", "goals")),
     "notes are only links": (lambda o: by_id(o, "goals").update(notes="https://x.io " * 25), ("notes", "goals")),
@@ -88,12 +98,25 @@ CASES = {
         lambda o: by_id(o, "goals").update(notes=by_id(o, "goals")["notes"] + " שהמדינה מצטברת"), ("final_text", "goals")),
     "loop saved too early": (
         lambda o: by_id(o, "l2-result")["content"].update(saved="נחסכת לולאת הכלים"), ("final_text", "l2-result")),
+    "memory saved": (
+        lambda o: by_id(o, "l3-result")["content"].update(saved="הגרף, לולאת הכלים והזיכרון הבסיסי"),
+        ("final_text", "l3-result")),
+    "memory saved in the comparison": (
+        lambda o: by_id(o, "comparison")["content"].update(columns=["רמה", "מה נחסך"], rows=[["3", "לולאה וזיכרון"]] * 4),
+        ("final_text", "comparison")),
+    "more control higher up": (
+        lambda o: by_id(o, "summary")["content"]["bullets"].append("רמה 2 מוסיפה מצב וניתוב, עם יותר שליטה."),
+        ("final_text", "summary")),
     "routing with one target": (
         lambda o: code(o, "l2-example").update(code=code(o, "l2-example")["code"].replace('"explain", "open"', 'END, "open"')),
         ("code", "l2-example")),
     "routing that ignores state": (
         lambda o: code(o, "l2-example").update(
             code=code(o, "l2-example")["code"].replace(' if course["prerequisites"] else "open"', "")),
+        ("code", "l2-example")),
+    "state without fields": (
+        lambda o: code(o, "l2-example").update(
+            code=code(o, "l2-example")["code"].replace("StateGraph(State)", "StateGraph(dict)")),
         ("code", "l2-example")),
     "thread without memory": (
         lambda o: code(o, "l4-example").update(code=code(o, "l4-example")["code"] + "\nthread_id = 1"), ("code", "l4-example")),
@@ -112,6 +135,33 @@ def test_broken_outline_is_caught(name):
     outline = copy.deepcopy(sample_outline())
     change(outline)
     assert expected in failures(outline)
+
+
+def test_correct_claims_about_control_are_allowed():
+    for text in ("רמה 1 נותנת יותר שליטה.", "רמה 2 נותנת יותר שליטה מאשר רמה 3.", "ברמה נמוכה יש יותר שליטה.",
+                 "רמה 4 נוחה יותר, עם פחות שליטה."):
+        assert not oc._claims_more_control(text), text
+    assert oc._claims_more_control("רמה 3 נותנת יותר שליטה מאשר רמה 2.")
+
+
+def test_graph_example_the_skill_asks_for_fits_the_limits():
+    outline = sample_outline()
+    code(outline, "l2-example").update(expected_output="4", code="""\
+from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+class State(TypedDict):
+    course_id: str
+    course: dict
+def fetch(state):
+    return {'course': get_course.invoke({'course_id': state['course_id']})}
+def route(state):
+    return 'fetch' if state['course_id'].startswith('AG') else 'end'
+g = StateGraph(State)
+g.add_node('fetch', fetch)
+g.add_conditional_edges(START, route, {'fetch': 'fetch', 'end': END})
+g.add_edge('fetch', END)
+print(g.compile().invoke({'course_id': 'AG201'})['course']['credits'])""")
+    assert failures(outline) == []
 
 
 def test_unsafe_calls_are_refused_before_running():

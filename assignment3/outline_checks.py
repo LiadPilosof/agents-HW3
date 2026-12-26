@@ -16,6 +16,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
+from deck_kit import LEVEL_NAMES
+
 LEVELS = ["building_blocks", "orchestration", "agent", "harness"]
 LEVEL_ROLES = ["mechanism", "example", "result"]
 LOCAL_LEVELS = {"building_blocks", "orchestration"}  # their examples must run without a model
@@ -174,8 +176,26 @@ def _unique_ids(slides):
     return [(i, "id is used more than once") for i in sorted(set(ids)) if ids.count(i) > 1]
 
 
+def _level_names(slides):
+    """Each level has one name, on the cover, in the architecture diagram and where the level is introduced."""
+    problems, names = [], [LEVEL_NAMES[level] for level in LEVELS]
+    for slide in slides:
+        if slide["kind"] == "title":
+            text = slide["content"]["subtitle"]
+            for name in sorted(names, key=len, reverse=True):  # longest first: one name contains another
+                if name not in text:
+                    problems.append((slide["id"], f"the subtitle must name all four levels, missing: {name}"))
+                text = text.replace(name, "")
+        elif slide["role"] == "architecture" and slide["kind"] == "diagram":
+            if [box["label"] for box in slide["content"]["boxes"]] != names:
+                problems.append((slide["id"], f"the box labels must be exactly, in order: {', '.join(names)}"))
+        elif slide["role"] == "mechanism" and slide["level"] in LEVELS and LEVEL_NAMES[slide["level"]] not in slide["title"]:
+            problems.append((slide["id"], f"the title must include the level's name: {LEVEL_NAMES[slide['level']]}"))
+    return problems
+
+
 def _coverage(slides):
-    problems = []
+    problems = _level_names(slides)
     for slide in slides:
         if slide["kind"] != ROLE_KIND[slide["role"]]:
             problems.append((slide["id"], f"role {slide['role']} needs kind {ROLE_KIND[slide['role']]}"))
@@ -237,6 +257,26 @@ def _strings(value):
             yield from _strings(item)
 
 
+def _claims_more_control(text):
+    """Whether the text says level 2, 3 or 4 gives more control, unless it compares it with a higher level."""
+    for match in re.finditer("יותר שליטה|שליטה (רבה|גדולה|גבוהה|מלאה) יותר", text):
+        before = re.findall(r"רמה (\d)", text[:match.start()])
+        after = re.findall(r"רמה (\d)", text[match.end():])
+        if before and before[-1] > "1" and not any(level > before[-1] for level in after):
+            return True
+    return False
+
+
+def _saved_texts(slide):
+    """What a slide says the developer no longer writes: the saved field, or that column of the comparison."""
+    content = slide["content"]
+    if slide["kind"] == "result":
+        return [content["saved"]]
+    if slide["kind"] == "table":
+        return [cell for row in content["rows"] for column, cell in zip(content["columns"], row) if "נחסך" in column]
+    return []
+
+
 def _final_text(slides):
     problems = []
     for slide in slides:
@@ -252,6 +292,10 @@ def _final_text(slides):
                 problems.append((slide["id"], f"Markdown or direction characters: {text[:40]}"))
             if re.search("מדינ(ה|ת|ות)", text):
                 problems.append((slide["id"], "State means מצב here, not a country"))
+            if _claims_more_control(text):
+                problems.append((slide["id"], f"direct control shrinks as the level rises, it does not grow: {text[:40]}"))
+        if any("זיכרון" in text for text in _saved_texts(slide)):
+            problems.append((slide["id"], "memory is not saved at any level: the developer adds a checkpointer and thread_id"))
         # The model-tool loop is wired by the developer until create_agent provides it.
         if slide["kind"] == "result" and slide["level"] in LOCAL_LEVELS and "לולא" in slide["content"]["saved"]:
             problems.append((slide["id"], "saved: the tool loop is not saved at this level, only from create_agent up"))
@@ -342,6 +386,22 @@ def _routes(code):
     return False
 
 
+def _typed_state(code):
+    """Whether every StateGraph(...) gets a TypedDict. With a plain dict each node replaces the whole State."""
+    tree = list(ast.walk(ast.parse(code)))
+    name = lambda node: getattr(node, "id", getattr(node, "attr", ""))
+    typed = {n.name for n in tree if isinstance(n, ast.ClassDef) and "TypedDict" in map(name, n.bases)}
+    typed |= {name(target) for n in tree if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call)
+              and name(n.value.func) == "TypedDict" for target in n.targets}
+    for node in tree:
+        if isinstance(node, ast.Call) and name(node.func) == "StateGraph":
+            schema = node.args[0] if node.args else next(
+                (k.value for k in node.keywords if k.arg == "state_schema"), None)
+            if name(schema) not in typed:
+                return False
+    return True
+
+
 def _code_rules(slide):
     """Mistakes that are valid Python but would teach something wrong or unreadable."""
     code, problems = slide["content"]["code"], []
@@ -359,6 +419,8 @@ def _code_rules(slide):
         problems.append("thread_id does nothing without a checkpointer")
     if slide["level"] == "orchestration" and slide["role"] == "example" and not _routes(code):
         problems.append("add_conditional_edges must choose by State between two different targets, listed in its path map")
+    if slide["level"] == "orchestration" and slide["role"] == "example" and not _typed_state(code):
+        problems.append("StateGraph needs a State defined with TypedDict: with dict each node replaces the whole State")
     squeeze = lambda text: "".join(text.split())
     if squeeze(slide["content"]["input"]) not in squeeze(code):
         problems.append("input does not appear in the code")

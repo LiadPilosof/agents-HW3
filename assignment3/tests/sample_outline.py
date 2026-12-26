@@ -1,5 +1,7 @@
 """Filler outline for testing the checks. It is not the submitted deck: the agent writes that one."""
 
+from deck_kit import LEVEL_NAMES
+
 NOTES = "זוהי הערת מרצה לבדיקה בלבד והיא מסבירה בקצרה את הקוד ואת המגבלה שלו וגם את הקשר " \
         "אל השקופית הקודמת כדי שיהיו כאן מספיק מילים בעברית"
 CODE = {
@@ -49,9 +51,10 @@ def sample_outline():
     bullets = {"bullets": ["שורה ראשונה", "שורה שנייה", "שורה שלישית"]}
     boxes = {"boxes": [{"label": f"שלב {i}", "detail": "הסבר קצר"} for i in range(3)]}
     slides = [
-        slide("title", "title", "title", {"subtitle": "כותרת משנה"}),
+        slide("title", "title", "title", {"subtitle": ", ".join(LEVEL_NAMES.values())}),
         slide("goals", "goals", "explain", bullets),
-        slide("architecture", "architecture", "diagram", boxes),
+        slide("architecture", "architecture", "diagram", {
+            "boxes": [{"label": name, "detail": "הסבר קצר"} for name in LEVEL_NAMES.values()]}),
     ]
     for number, level in enumerate(CODE, 1):
         slides += [
@@ -65,6 +68,7 @@ def sample_outline():
                 name: "טקסט קצר" for name in ("expected_result", "limitation", "use_case", "saved", "developer_owns")
             }, level),
         ]
+        slides[-3]["title"] = f"רמה {number}: {LEVEL_NAMES[level]}"
     slides += [
         slide("comparison", "comparison", "table", {"columns": ["רמה", "שליטה"], "rows": [["שם", "מידה"]] * 4}),
         slide("choice", "choice", "explain", bullets),

@@ -24,9 +24,10 @@ CODE_FONT = "Courier New"
 COVER_PT, TITLE_PT, BODY_PT, TEXT_PT, CODE_PT, TABLE_PT, SOURCE_PT, FOOTER_PT = 40, 30, 24, 20, 16, 16, 14, 12
 
 LEFT, WIDTH, TOP = 0.6, 12.13, 1.4  # content area, in inches
+# The only names for the levels, from 1 to 4. outline_checks makes the agent use them too.
 LEVEL_NAMES = {
-    "building_blocks": "רמה 1 | אבני בניין", "orchestration": "רמה 2 | תזמור",
-    "agent": "רמה 3 | סוכן", "harness": "רמה 4 | מסגרת עבודה לסוכן",
+    "building_blocks": "אבני בניין", "orchestration": "תזמור",
+    "agent": "סוכן", "harness": "מסגרת עבודה לסוכן",
 }
 RESULT_LABELS = {
     "expected_result": "תוצאה צפויה", "limitation": "מגבלה", "use_case": "מתאים ל",
@@ -46,6 +47,12 @@ def is_hebrew(text):
     return bool(re.search("[א-ת]", text))
 
 
+# In a Hebrew line, a symbol that opens an English word jumps to its other side: @tool is shown as tool@.
+# An invisible left-to-right mark before the symbol keeps it in place.
+LTR_MARK = "\u200e"
+LOOSE_SYMBOL = re.compile(rf"(?<![\w.{LTR_MARK}])(?=[@/][A-Za-z])")
+
+
 def _write(frame, lines, size, *, code=False, rtl=True, bold=False, color=NAVY, align=None, space=0, bullets=False):
     """Write one paragraph per line. Code is always LTR monospace."""
     rtl = rtl and not code
@@ -63,7 +70,7 @@ def _write(frame, lines, size, *, code=False, rtl=True, bold=False, color=NAVY, 
             props.set("indent", str(-Inches(0.35)))
             props.append(props.makeelement(qn("a:buChar"), {"char": "•"}))
         run = para.add_run()
-        run.text = line
+        run.text = LOOSE_SYMBOL.sub(LTR_MARK, line) if rtl else line
         run.font.size, run.font.bold, run.font.name = Pt(size), bold, font
         run.font.color.rgb = color
         # font.name only sets the Latin face; Hebrew glyphs use the complex-script one.
@@ -165,6 +172,20 @@ def _diagram(slide, content):
             _shape(slide, "Arrow", MSO_SHAPE.LEFT_ARROW, left + width + 0.07, top + height / 2 - 0.13, 0.26, 0.26, TEAL)
 
 
+def _layers(slide, content):
+    """The levels as a stack, first box at the top. They are layers and not steps, so there are no arrows."""
+    boxes, gap, label_width = content["boxes"], 0.1, 4.6
+    height = (4.8 - gap * (len(boxes) - 1)) / len(boxes)
+    for i, box in enumerate(boxes):
+        top = TOP + 0.05 + i * (height + gap)
+        _textbox(slide, "Label", LEFT + WIDTH - label_width, top, label_width, height, [f"{i + 1}. {box['label']}"],
+                 TEXT_PT, bold=True, color=WHITE, fill=TEAL, anchor=MSO_ANCHOR.MIDDLE)
+        _textbox(slide, "Detail", LEFT, top, WIDTH - label_width, height, [box["detail"]], TEXT_PT,
+                 fill=PANEL, anchor=MSO_ANCHOR.MIDDLE)
+    _textbox(slide, "Caption", LEFT, 6.35, WIDTH, 0.45, ["מלמעלה למטה: כל רמה מתבססת על הקודמת ומוסיפה לה יכולות"],
+             CODE_PT, color=GREY)
+
+
 def _sources(slide, content, sources):
     by_id = {s["id"]: s for s in sources}
     table = _table(slide, "Sources", content["ids"] and [[i, by_id[i]["title"]] for i in content["ids"]], 0.36, rtl=False)
@@ -196,13 +217,15 @@ def add_slide(prs, spec, sources):
         _cover(slide, spec["content"])
         return slide
     if spec["level"] in LEVEL_NAMES:
-        _textbox(slide, "Level", LEFT, 0.18, WIDTH, 0.38, [LEVEL_NAMES[spec["level"]]], SOURCE_PT, bold=True, color=TEAL)
+        tag = f"רמה {list(LEVEL_NAMES).index(spec['level']) + 1} | {LEVEL_NAMES[spec['level']]}"
+        _textbox(slide, "Level", LEFT, 0.18, WIDTH, 0.38, [tag], SOURCE_PT, bold=True, color=TEAL)
     _shape(slide, "Rule", MSO_SHAPE.RECTANGLE, LEFT, 1.22, WIDTH, 0.04, TEAL)
     if spec["kind"] == "sources":
         _sources(slide, spec["content"], sources)
     else:
         templates = {"explain": _explain, "code": _code, "result": _result, "table": _comparison, "diagram": _diagram}
-        templates[spec["kind"]](slide, spec["content"])
+        template = _layers if spec.get("role") == "architecture" else templates[spec["kind"]]
+        template(slide, spec["content"])
         footer = "מקורות: " + ", ".join(spec["source_ids"])
         if spec["kind"] == "code":
             footer = f"{ORIGIN_LABELS[spec['content']['origin']]} | {footer}"

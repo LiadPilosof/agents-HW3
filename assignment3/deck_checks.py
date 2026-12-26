@@ -35,7 +35,7 @@ def _is_code(shape, frame):
 
 
 def _content(slide, spec):
-    text = "\n".join(frame.text for _, frame, _ in _frames(slide))
+    text = "\n".join(frame.text for _, frame, _ in _frames(slide)).replace(deck_kit.LTR_MARK, "")
     content = spec["content"]
     if spec["kind"] == "code":
         expected = [content["code"].rstrip("\n"), content["input"], content["expected_output"].rstrip("\n")]
@@ -57,6 +57,9 @@ def _direction(slide):
             props = para._p.pPr
             if props is None or (props.get("rtl"), props.get("algn")) != (("0", "l") if ltr else ("1", "r")):
                 problems.append(f"{shape.name} should be {'LTR, left' if ltr else 'RTL, right'} aligned")
+                break
+            if not ltr and deck_kit.LOOSE_SYMBOL.search(para.text):
+                problems.append(f"{shape.name} has an @ or / that will be shown on the wrong side of its word")
                 break
     return problems
 
@@ -134,7 +137,7 @@ def check_deck(path, outline, sources):
         return len(slides), report
     urls = {s["id"]: s["url"] for s in sources}
     checks = {
-        "file_titles": lambda s, spec: [] if s.shapes.title.text_frame.text == spec["title"] else ["title differs from the outline"],
+        "file_titles": lambda s, spec: [] if s.shapes.title.text_frame.text.replace(deck_kit.LTR_MARK, "") == spec["title"] else ["title differs from the outline"],
         "file_notes": lambda s, spec: [] if s.has_notes_slide and s.notes_slide.notes_text_frame.text == spec["notes"]
                       else ["notes differ from the outline"],
         "file_content": _content,

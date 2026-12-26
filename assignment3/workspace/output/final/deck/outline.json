@@ -1,0 +1,550 @@
+{
+  "title": "ארבע רמות ההפשטה של LangChain",
+  "language": "he",
+  "slides": [
+    {
+      "id": "title",
+      "title": "ארבע רמות ההפשטה של LangChain",
+      "level": "general",
+      "role": "title",
+      "kind": "title",
+      "content": {
+        "subtitle": "אבני בניין • תזמור • סוכן • מסגרת עבודה לסוכן"
+      },
+      "notes": "נפתח בשאלה של סטודנט: כמה נקודות זכות מקבלים בקורס AG201 ומה צריך ללמוד לפניו? נשתמש באותו קטלוג לאורך השיעור כדי להבחין בין שינוי בקוד לבין שינוי בנתונים.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "goals",
+      "title": "מה נלמד מעוזר הקורס?",
+      "level": "general",
+      "role": "goals",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "נסביר מה כל רמה מוסיפה ומה נשאר באחריות המפתח.",
+          "נקרא קוד בכל רמה ונחזה מה יודפס עבור הקורס AG201.",
+          "נבחר רמה לשאלת קטלוג וליצירת מדריך לימוד וננמק את הבחירה."
+        ]
+      },
+      "notes": "בכל דוגמה בקשו מהכיתה לזהות מי מפעיל את הכלי ומי מחליט מתי לעצור. גם אם התשובה לסטודנט אינה משתנה, חלוקת העבודה בין הקוד שלנו לספרייה משתנה.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "layers",
+      "title": "מי מנהל את העבודה בכל רמה?",
+      "level": "general",
+      "role": "architecture",
+      "kind": "diagram",
+      "content": {
+        "boxes": [
+          {
+            "label": "אבני בניין",
+            "detail": "ממשק אחיד למודל, להודעות ולכלים"
+          },
+          {
+            "label": "תזמור",
+            "detail": "גרף מעביר מצב ומפעיל את הצומת הבא"
+          },
+          {
+            "label": "סוכן",
+            "detail": "לולאה מוכנה מחברת בין המודל לכלים"
+          },
+          {
+            "label": "מסגרת עבודה לסוכן",
+            "detail": "כלים לתכנון, לעבודה בקבצים ולהאצלת משימות"
+          }
+        ]
+      },
+      "notes": "אלה שכבות הפשטה ולא שלבים שצריך להריץ ברצף. אפשר לבחור שכבה אחת לפי המשימה. ככל שעולים ברמות, כותבים פחות קוד תשתית ומוותרים על חלק מהשליטה הישירה בביצוע.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "l1-mechanism",
+      "title": "רמה 1: אבני בניין",
+      "level": "building_blocks",
+      "role": "mechanism",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "המחלקה ChatOpenAI מחברת למודל. קריאת invoke מחזירה הודעת AIMessage.",
+          "השדה content מכיל תשובה, והשדה tool_calls מכיל בקשות להפעלת כלים.",
+          "העיטור @tool הופך פונקציה לכלי לפי התיעוד וטיפוסי הארגומנטים שלה.",
+          "הקריאה bind_tools מציגה למודל את הכלים בלי להפעיל אותם.",
+          "הקוד שלנו מפעיל כלי ומחזיר הודעת ToolMessage עם מזהה הבקשה המקורי."
+        ]
+      },
+      "notes": "בקשו להבחין בין בקשה לביצוע. אם המודל מבקש שתי פעולות, השדה tool_call_id מאפשר לשייך כל תוצאה לבקשה המתאימה. המפתח צריך להחליט גם מה לעשות אם אחת הפעולות נכשלת.",
+      "source_ids": [
+        "lab1",
+        "docs-tools"
+      ]
+    },
+    {
+      "id": "l1-example",
+      "title": "כמה נקודות זכות מקנה הקורס AG201?",
+      "level": "building_blocks",
+      "role": "example",
+      "kind": "code",
+      "content": {
+        "code": "from langchain_core.tools import tool\n@tool\ndef get_course(course_id: str) -> dict:\n    '''Return a course from the local catalog by ID.'''\n    return next(c for c in CATALOG if c['id'] == course_id)\ncourse = get_course.invoke({'course_id': 'AG201'})\nprint(course['credits'], course['prerequisites'])",
+        "input": "{'course_id': 'AG201'}",
+        "expected_output": "4 ['AG101']",
+        "output_kind": "measured",
+        "depends_on": [],
+        "origin": "new"
+      },
+      "notes": "המשתנה CATALOG מכיל את הרשומות מהקובץ /data/catalog.json. אנחנו קוראים לכלי ישירות כדי לבדוק את הנתונים בלי תלות במודל. שימו לב שהפונקציה מחזירה רשומה שלמה ורק ההדפסה בוחרת שני שדות.",
+      "source_ids": [
+        "lab1",
+        "docs-tools"
+      ]
+    },
+    {
+      "id": "l1-result",
+      "title": "מה אומרת הרשימה אחרי המספר?",
+      "level": "building_blocks",
+      "role": "result",
+      "kind": "result",
+      "content": {
+        "expected_result": "הקורס AG201 מקנה ארבע נקודות זכות ודורש את הקורס AG101.",
+        "limitation": "אם המזהה חסר בקטלוג, הפונקציה next תעלה חריגה.",
+        "use_case": "מתאים לשליפת נתונים ישירה כשמזהה הקורס ידוע.",
+        "saved": "הגדרה ידנית של סכימת הארגומנטים ומבנה ההודעות.",
+        "developer_owns": "המפתח כותב את לולאת הכלים, קובע מתי לעצור ומטפל בשגיאות ובזיכרון."
+      },
+      "notes": "שאלו מה יודפס אם נחליף את המזהה בקורס AG101. במקרה הזה מתקבלת רשימה ריקה של דרישות קדם לצד שלוש נקודות זכות. רשימה ריקה אינה שגיאה בחיפוש.",
+      "source_ids": [
+        "lab1",
+        "docs-tools"
+      ]
+    },
+    {
+      "id": "l2-mechanism",
+      "title": "רמה 2: תזמור",
+      "level": "orchestration",
+      "role": "mechanism",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "במקום להעביר נתונים ידנית, מגדירים מצב ובונים גרף באמצעות StateGraph.",
+          "מוסיפים צמתים וקשתות. הקריאה compile מחזירה גרף שאפשר להריץ.",
+          "כל צומת מקבל מצב ומחזיר עדכון חלקי. כברירת מחדל הערך החדש מחליף את הקודם.",
+          "פונקציית מיזוג מסוג reducer קובעת איך לצרף עדכונים, למשל add_messages להודעות.",
+          "השיטה add_conditional_edges מחברת פונקציה שבוחרת את היעד לפי המצב."
+        ]
+      },
+      "notes": "אפשר להריץ גרף גם בלי מודל. אם רוצים לולאת כלים, מחברים בעצמנו צומת מודל לצומת ToolNode שמפעיל כלים, ומשתמשים בפונקציה tools_condition כדי לבחור בין הפעלת כלי לסיום.",
+      "source_ids": [
+        "lab2",
+        "docs-graph-api"
+      ]
+    },
+    {
+      "id": "l2-example",
+      "title": "מתי הגרף פונה לקטלוג?",
+      "level": "orchestration",
+      "role": "example",
+      "kind": "code",
+      "content": {
+        "code": "from typing import TypedDict\nfrom langgraph.graph import StateGraph, START, END\nclass State(TypedDict):\n    course_id: str\n    course: dict\ndef route(s):\n    return 'read' if s['course_id'] else 'stop'\ndef lookup(s):\n    return {'course': get_course.invoke({'course_id': s['course_id']})}\ng = StateGraph(State)\ng.add_node('lookup', lookup)\ng.add_conditional_edges(START, route, {'read': 'lookup', 'stop': END})\ng.add_edge('lookup', END)\nprint(g.compile().invoke({'course_id': 'AG201'})['course']['credits'])",
+        "input": "{'course_id': 'AG201'}",
+        "expected_output": "4",
+        "output_kind": "measured",
+        "depends_on": [
+          "l1-example"
+        ],
+        "origin": "new"
+      },
+      "notes": "עקבו אחרי המזהה מהמצב ההתחלתי ועד לקריאה לכלי. הצומת מחזיר רק את שדה הקורס, ולכן המזהה הקיים נשמר. בקשו לחזות מה יקרה להדפסה אם נשלח מחרוזת ריקה.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "docs-graph-api"
+      ]
+    },
+    {
+      "id": "l2-result",
+      "title": "מדוע הודפס רק המספר 4?",
+      "level": "orchestration",
+      "role": "result",
+      "kind": "result",
+      "content": {
+        "expected_result": "המזהה AG201 הוביל לחיפוש, וההדפסה הציגה רק את ארבע נקודות הזכות.",
+        "limitation": "מזהה ריק מוביל לסיום ללא חיפוש, ואז השדה credits חסר להדפסה.",
+        "use_case": "מתאים כשהמפתח יודע מראש באילו תנאים יש לדלג על החיפוש.",
+        "saved": "העברת מצב ומיזוגו בין שלבים והפעלת השלב הבא באופן ידני.",
+        "developer_owns": "המפתח מגדיר מצב, מסלולים ותנאי עצירה ומחבר בעצמו את לולאת הכלים."
+      },
+      "notes": "הפרידו בין סיום תקין של הגרף לבין קריאת הפלט שלו. אם אין קורס בתוצאה, כדאי לבדוק את הרשומה לפני ההדפסה ולבקש מהסטודנט להזין מזהה.",
+      "source_ids": [
+        "lab2",
+        "docs-graph-api"
+      ]
+    },
+    {
+      "id": "l3-mechanism",
+      "title": "רמה 3: סוכן",
+      "level": "agent",
+      "role": "mechanism",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "במקום לחבר צמתים וקשתות, מקבלים לולאת מודל וכלים מוכנה.",
+          "הפונקציה create_agent מקבלת מודל, כלים והנחיות מערכת ומחזירה גרף מהודר.",
+          "כדי לזכור שיחה בין הפעלות, מוסיפים checkpointer ומזהה שיחה thread_id.",
+          "רכיב Middleware מאפשר להתערב לפני קריאת מודל, אחריה או סביב הפעלת כלי."
+        ]
+      },
+      "notes": "למשל, אפשר לתעד כל קריאה לקטלוג באמצעות העיטור wrap_tool_call בלי לשנות את פונקציית החיפוש. הבחינו בין תיעוד הפעלות הכלי לבין שמירת מצב השיחה לצורך שאלת המשך.",
+      "source_ids": [
+        "lab3",
+        "docs-agents"
+      ]
+    },
+    {
+      "id": "l3-example",
+      "title": "איך הסוכן עונה לשאלה בעברית?",
+      "level": "agent",
+      "role": "example",
+      "kind": "code",
+      "content": {
+        "code": "from langchain.agents import create_agent\nagent = create_agent(\n    model='openai:gpt-5.4-mini',\n    tools=[get_course],\n    system_prompt='Use get_course for course facts. Answer in Hebrew.'\n)\nquestion = 'כמה נקודות זכות מקנה AG201 ומה דרישת הקדם?'\nreply = agent.invoke({'messages': [{'role': 'user', 'content': question}]})\nprint(reply['messages'][-1].content)",
+        "input": "כמה נקודות זכות מקנה AG201 ומה דרישת הקדם?",
+        "expected_output": "הקורס AG201 מקנה 4 נקודות זכות. דרישת הקדם היא AG101.",
+        "output_kind": "illustrative",
+        "depends_on": [
+          "l1-example"
+        ],
+        "origin": "new"
+      },
+      "notes": "שימו לב שאין כאן פונקציית ניתוב שכתבנו בעצמנו. אנחנו מעבירים לסוכן הודעה ובוחרים את ההודעה האחרונה בתוצאה. הניסוח עשוי להשתנות ולכן נשווה את העובדות לנתונים מהדוגמה המקומית.",
+      "source_ids": [
+        "lab1",
+        "lab3",
+        "docs-agents"
+      ]
+    },
+    {
+      "id": "l3-result",
+      "title": "איך בודקים תשובה בניסוח חופשי?",
+      "level": "agent",
+      "role": "result",
+      "kind": "result",
+      "content": {
+        "expected_result": "התשובה לדוגמה מציינת ארבע נקודות זכות לקורס AG201 ואת דרישת הקדם AG101.",
+        "limitation": "בלי שמירת מצב, הסוכן לא יזכור בהפעלה הבאה באיזה קורס מדובר.",
+        "use_case": "מתאים לשאלות חופשיות שבהן המודל בוחר מתי להפעיל כלי.",
+        "saved": "בניית הגרף וחיבור לולאת המודל והכלים.",
+        "developer_owns": "המפתח בודק את הכלים והתשובות, מגדיר הרשאות ומגביל את מספר הקריאות."
+      },
+      "notes": "אם תוכנית אחרת צריכה לצרוך את התוצאה, אפשר להגדיר סכימה באמצעות response_format ולקבל אובייקט בשדה structured_response. גם אז צריך לבדוק שמספר הנקודות ודרישת הקדם תואמים לקטלוג.",
+      "source_ids": [
+        "lab3",
+        "docs-agents"
+      ]
+    },
+    {
+      "id": "l4-mechanism",
+      "title": "רמה 4: מסגרת עבודה לסוכן",
+      "level": "harness",
+      "role": "mechanism",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "מעבר ללולאת הסוכן, הפונקציה create_deep_agent מחזירה סוכן עם כלי תכנון וקבצים.",
+          "הכלי write_todos מנהל רשימת משימות, והכלי task מעביר משימה לסוכן משנה.",
+          "תיקיית Skill מכילה הוראות בקובץ SKILL.md. תחילה נטענים רק השם והתיאור.",
+          "כשההוראות רלוונטיות, הסוכן קורא את הקובץ המלא באמצעות read_file.",
+          "הרכיב FilesystemBackend במצב וירטואלי מגביל רק את כלי הקבצים המובנים לשורש שנבחר."
+        ]
+      },
+      "notes": "הגבלת הנתיבים אינה סביבת בידוד. כלי שכתבנו בפייתון יכול לגשת לנתיבים אחרים אם הקוד שלו מאפשר זאת. בדוגמה שלנו הכלי מקבל מזהה קורס בלבד, ולא נתיב שהמשתמש בוחר.",
+      "source_ids": [
+        "lab4",
+        "docs-deepagents",
+        "docs-skills",
+        "docs-backends"
+      ]
+    },
+    {
+      "id": "l4-example",
+      "title": "מהשאלה על הקורס למדריך לימוד",
+      "level": "harness",
+      "role": "example",
+      "kind": "code",
+      "content": {
+        "code": "from deepagents import create_deep_agent\nfrom deepagents.backends import FilesystemBackend\nwriter = create_deep_agent(\n    model='openai:gpt-5.4-mini',\n    tools=[get_course],\n    backend=FilesystemBackend(root_dir='workspace', virtual_mode=True),\n    skills=['/skills/'],\n    system_prompt='Use get_course. Include credits, prerequisites and topics.'\n)\nrequest = 'כתוב מדריך לימוד ל־AG201 בקובץ /guide.md והצג תקציר בעברית.'\nmsg = {'role': 'user', 'content': request}\nresult = writer.invoke({'messages': [msg]})\nprint(result['messages'][-1].content)",
+        "input": "כתוב מדריך לימוד ל־AG201 בקובץ /guide.md והצג תקציר בעברית.",
+        "expected_output": "הקורס AG201 מקנה 4 נקודות זכות ודורש את AG101.\nתרגלו תחילה עדכון מצב ואחר כך ניתוב לפי המצב.",
+        "output_kind": "illustrative",
+        "depends_on": [
+          "l1-example"
+        ],
+        "origin": "new"
+      },
+      "notes": "בגרסה 0.6.8 מעבירים את תיקיית האב של תיקיות ההוראות. הכינו אותה מראש תחת שורש העבודה. הבקשה כוללת שני תוצרים שונים: מדריך בקובץ ותקציר בהודעה האחרונה שמודפסת כאן.",
+      "source_ids": [
+        "lab1",
+        "lab4",
+        "docs-deepagents",
+        "docs-skills",
+        "docs-backends"
+      ]
+    },
+    {
+      "id": "l4-result",
+      "title": "האם התקציר מוכיח שהמדריך נשמר?",
+      "level": "harness",
+      "role": "result",
+      "kind": "result",
+      "content": {
+        "expected_result": "התקציר מציין ארבע נקודות זכות, דרישת קדם AG101 ותרגול מצב וניתוב בקורס AG201.",
+        "limitation": "הודעת הסוכן אינה מוכיחה שהקובץ נוצר או שתוכנו נכון.",
+        "use_case": "מתאים להכנת מדריך שדורש איסוף נתונים, כתיבה ובדיקת קובץ.",
+        "saved": "כתיבת כלי תכנון וקבצים, מנגנון האצלה וטעינת הוראות Skills.",
+        "developer_owns": "המפתח מגביל נתיבים וקריאות, כותב את הוראות העבודה ובודק את המדריך."
+      },
+      "notes": "בקשו לפתוח את הקובץ שנוצר ולמצוא בו תרגיל לכל נושא בקטלוג. סדר התרגול הוא המלצה לימודית של הסוכן, ואילו נקודות הזכות ודרישת הקדם הן עובדות שחייבות להתאים לרשומה.",
+      "source_ids": [
+        "lab4",
+        "docs-deepagents",
+        "docs-backends",
+        "docs-skills"
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "איזה קוד נחסך בכל רמה?",
+      "level": "general",
+      "role": "comparison",
+      "kind": "table",
+      "content": {
+        "columns": [
+          "רמה",
+          "מה מקבלים",
+          "מה נחסך",
+          "באחריות המפתח"
+        ],
+        "rows": [
+          [
+            "אבני בניין",
+            "מודל, הודעות וכלים",
+            "כתיבת סכימת ארגומנטים ומבנה הודעות",
+            "לולאת כלים, עצירה ושגיאות"
+          ],
+          [
+            "תזמור",
+            "גרף עם ניתוב",
+            "העברת ומיזוג מצב והפעלת השלב הבא",
+            "מצב, ניתוב, עצירה ולולאת כלים"
+          ],
+          [
+            "סוכן",
+            "לולאת מודל וכלים מוכנה",
+            "בניית גרף וחיבור לולאת מודל וכלים",
+            "הרשאות, מגבלות ובדיקת תשובות"
+          ],
+          [
+            "מסגרת עבודה לסוכן",
+            "תכנון, קבצים וסוכני משנה",
+            "מימוש תכנון, קבצים, האצלה וטעינת Skills",
+            "נתיבים, מגבלות, הוראות ובדיקת התוצר"
+          ]
+        ]
+      },
+      "notes": "קראו את עמודת החיסכון ביחס לרמה הקודמת. בתזמור הגרף מפעיל את השלב הבא, אבל אנחנו עדיין מחברים את הלולאה. זיכרון בין הפעלות דורש שנוסיף במפורש checkpointer וגם thread_id.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "באיזו רמה נבחר לעוזר הקורס?",
+      "level": "general",
+      "role": "choice",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "יש מזהה וצריך רק מספר נקודות? נבחר אבני בניין ונפעיל את הכלי ישירות.",
+          "צריך לדלג על חיפוש לפי תנאי מפורש? נבחר תזמור ונגדיר מסלול.",
+          "הסטודנטים שואלים בניסוח חופשי? נבחר סוכן שיחליט מתי לפנות לקטלוג.",
+          "צריך לתכנן מדריך ולשמור קבצים? נבחר מסגרת עבודה לסוכן."
+        ]
+      },
+      "notes": "הציעו שינוי בדרישה: במקום מדריך, אתר הקורס צריך להציג מספר נקודות ליד כל מזהה. בקשו להסביר מדוע קריאה ישירה לכלי מתאימה כאן יותר מסוכן שמנסח תשובה.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "skill",
+      "title": "איך מגדירים הוראות להכנת מצגת?",
+      "level": "general",
+      "role": "skill",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "הסוכן מזהה לפי התיאור שהמשימה מתאימה וקורא את קובץ ההוראות של ה־Skill.",
+          "ההוראות המקוריות ביקשו שקופית אחת, והמחולל המקורי דרס קובץ קיים באותו שם.",
+          "למצגת שלמה מכינים מתווה אחד שכולל תוכן, קוד, הערות ומקורות לכל שקופית.",
+          "ההוראות מגדירות מה לבדוק לפני הבנייה, איך לבדוק את הקובץ ומתי לעצור."
+        ]
+      },
+      "notes": "המעבר ממדריך למצגת ממחיש למה צריך הוראות ייעודיות לתוצר. במחולל המקורי כל קריאה יצרה מצגת חדשה. חזרה על אותה פעולה לא הייתה מוסיפה שקופיות למצגת שכבר נשמרה.",
+      "source_ids": [
+        "fleet-slide-skill",
+        "slide-kit",
+        "docs-skills",
+        "lab4"
+      ]
+    },
+    {
+      "id": "process",
+      "title": "מהוראות כתובות למצגת בדוקה",
+      "level": "general",
+      "role": "process",
+      "kind": "diagram",
+      "content": {
+        "boxes": [
+          {
+            "label": "קריאת ההוראות",
+            "detail": "קוראים את ה־Skill ואת דרישות השיעור"
+          },
+          {
+            "label": "כתיבת מתווה",
+            "detail": "מרכזים את כל השקופיות בקובץ אחד"
+          },
+          {
+            "label": "בדיקת המתווה",
+            "detail": "בודקים מבנה, מקורות, מגבלות וקוד"
+          },
+          {
+            "label": "בניית המצגת",
+            "detail": "בונים את כל השקופיות יחד"
+          },
+          {
+            "label": "בדיקת הקובץ",
+            "detail": "קוראים את הדוח ומזהים ליקויים"
+          },
+          {
+            "label": "תיקון ועצירה",
+            "detail": "לכל היותר שני סבבי תיקון ואז עוצרים תמיד"
+          }
+        ]
+      },
+      "notes": "אם בדיקת המתווה נכשלת, מתקנים אותו לפני שבונים קובץ. אחרי הבנייה פועלים לפי הדוח: אם הכול תקין עוצרים מיד, ואם יש כשל מתקנים את השקופיות הרלוונטיות ובונים גרסה חדשה לבדיקה.",
+      "source_ids": [
+        "docs-skills",
+        "fleet-slide-skill",
+        "slide-kit",
+        "lab4"
+      ]
+    },
+    {
+      "id": "checks",
+      "title": "מה בודקים ומתי מפסיקים לתקן?",
+      "level": "general",
+      "role": "checks",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "לפני הבנייה בודקים שהמתווה תואם להוראות ושכל טענה נשענת על מקור.",
+          "משווים פלט מקומי להדפסה בפועל ומסמנים תשובות מודל כהמחשה.",
+          "אחרי הבנייה בודקים את דוח הקובץ. אם הבדיקות עברו, עוצרים.",
+          "בכשל מתקנים, בונים גרסה חדשה ובודקים שוב, עד שני סבבי תיקון.",
+          "אחרי הסבב השני עוצרים תמיד ומדווחים על כל ליקוי שנותר."
+        ]
+      },
+      "notes": "בקשו להבחין בין שגיאת קוד לבין ניסוח חלופי של תשובת מודל. בראשונה אפשר להשוות פלט מדויק. בשנייה בודקים את העובדות מול הקטלוג ולא דורשים שכל המילים יופיעו באותו סדר.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4",
+        "docs-skills"
+      ]
+    },
+    {
+      "id": "summary",
+      "title": "כמה שליטה ישירה המשימה דורשת?",
+      "level": "general",
+      "role": "summary",
+      "kind": "explain",
+      "content": {
+        "bullets": [
+          "ככל שעולים ברמות, העבודה נוחה יותר אך השליטה הישירה בביצוע קטנה.",
+          "לשליפה מדויקת נעדיף אבני בניין. למסלול עם תנאים מפורשים נבחר תזמור.",
+          "לשיחה עם כלים נבחר סוכן. לתכנון ולכתיבת מדריך נבחר מסגרת עבודה לסוכן.",
+          "בכל רמה המפתח אחראי לבדוק שהתוצאה תואמת לקטלוג."
+        ]
+      },
+      "notes": "סיימו בשאלת בחירה: מה ישתנה אם נדרוש שכל חיפוש יעבור בדיקה קבועה לפני הפנייה לקטלוג? בקשו מהסטודנטים לנמק איזו החלטה ירצו להשאיר בקוד שלהם ועל איזו יוותרו.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "מעבדות הקורס ותיעוד להמשך תרגול",
+      "level": "general",
+      "role": "sources",
+      "kind": "sources",
+      "content": {
+        "ids": [
+          "lab1",
+          "lab2",
+          "lab3",
+          "lab4",
+          "docs-tools",
+          "docs-graph-api",
+          "docs-agents",
+          "docs-deepagents",
+          "docs-skills",
+          "docs-backends",
+          "fleet-slide-skill",
+          "slide-kit"
+        ]
+      },
+      "notes": "לתרגול עצמאי התחילו במעבדה המתאימה לרמה שבחרתם. חזרו לתיעוד הכלים כדי לבדוק את הגדרת הקלט, ולתיעוד הגרף כדי לברר איך עדכון חלקי משנה את המצב.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4",
+        "docs-tools",
+        "docs-graph-api",
+        "docs-agents",
+        "docs-deepagents",
+        "docs-skills",
+        "docs-backends",
+        "fleet-slide-skill",
+        "slide-kit"
+      ]
+    }
+  ]
+}
